@@ -817,19 +817,49 @@
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setError(true); input.focus(); return; }
       setError(false);
       btn.disabled = true; btn.textContent = "Sending…";
-      magicLink(email, null, null, {
+      var extra = {
         signup: modalOpts.signup,
         promo: !modalEl.querySelector("[data-promo] input").checked,
-      })
+      };
+      // A dropped request (flaky network, a blocker) gets one quiet retry
+      // before the person sees anything.
+      magicLink(email, null, null, extra)
+        .catch(function () {
+          return new Promise(function (r) { setTimeout(r, 800); })
+            .then(function () { return magicLink(email, null, null, extra); });
+        })
         .then(function (data) {
           // apiJSON resolves on any status, so a refusal arrives here, not in
           // .catch — without this the modal promised an email that was never
           // sent.
           if (data && data.error === "no_plan") {
+            // No account for this address: say so, and offer the free
+            // sign-up with the address already filled in.
             setModalNote(note,
-              "No Libraries.dev plan is attached to that email.\n" +
-              "Bought Pro with a different address? Try that one — otherwise pick a plan to get started.",
+              "No Libraries.dev account uses that email. Bought Pro with a different address? Try that one, or join for free.",
               "err");
+            var join = document.createElement("button");
+            join.type = "button";
+            join.className = "tp-modal-note-action";
+            join.textContent = "Join for free with this email";
+            join.addEventListener("click", function () {
+              openAuthModal({ signup: "site", title: "Join for free", sub: "Get access to the latest models\nand libraries.", email: email });
+            });
+            note.appendChild(document.createElement("br"));
+            note.appendChild(join);
+            return;
+          }
+          if (data && (data.error === "invalid_email" || data.error === "email_undeliverable" || data.error === "email_ascii")) {
+            setError(true);
+            setModalNote(note, "That email address doesn’t look right. Please check it.", "err");
+            return;
+          }
+          if (data && (data.error === "rate_limited" || data.error === "too_many_requests")) {
+            setModalNote(note, "Too many tries in a row. Wait a minute, then send the code again.", "err");
+            return;
+          }
+          if (data && data.error) {
+            setModalNote(note, "Couldn’t send the code. Please try again in a minute.", "err");
             return;
           }
           // The step itself already says an email was sent and to which address;
@@ -837,7 +867,9 @@
           setModalNote(note, "", "");
           if (modalEl.__showStep) modalEl.__showStep("code", email);
         })
-        .catch(function () { setModalNote(note, "Couldn’t send the code. Please try again.", "err"); })
+        .catch(function () {
+          setModalNote(note, "Couldn’t reach Libraries.dev. Check your connection, or allow libraries.dev in your ad or content blocker, then try again.", "err");
+        })
         .finally(function () { btn.disabled = false; btn.textContent = "Send code"; });
     });
 
@@ -987,6 +1019,8 @@
       ".tp-modal-note{margin:0;font-size:13px;line-height:1.4}" +
       '.tp-modal-note[data-kind="ok"]{color:#16a34a}' +
       '.tp-modal-note[data-kind="err"]{color:#d62b11}' +
+      ".tp-modal-note-action{margin-top:6px;padding:0;border:0;background:none;font:inherit;font-weight:500;color:var(--tp-modal-text,#17181c);text-decoration:underline;text-underline-offset:2px;cursor:pointer}" +
+      'html[data-theme="dark"] .tp-modal-note-action{color:#e5e5e5}' +
       ".tp-modal-foot{margin:0;font-size:13px;line-height:16px;color:#17181c}" +
       ".tp-modal-foot a{color:inherit;font-weight:500;text-decoration:none}" +
       ".tp-modal-foot a:hover{text-decoration:underline}" +
