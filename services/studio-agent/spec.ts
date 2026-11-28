@@ -240,11 +240,35 @@ export const BEAM_SPEC: LibrarySpec = {
       kind: "boolean",
       describe: "Whether the animation is running. Set false only if the user asks to pause or freeze it.",
     },
+    look: {
+      kind: "enum",
+      values: ["glow", "dither"],
+      describe:
+        "How the beam is drawn. glow = soft CSS gradients (every styling knob applies). dither = small square " +
+        "pixels on a canvas, in each type's own tuned dither (sm the comet on a pill, md lenses of light along " +
+        "the edge, line the sweep along the bottom, the pulses an exhale with drifting dust), with dust where " +
+        "the light has been and lit pixels that fly to the pointer. In dither only strength, duration, " +
+        "colorVariant and radius apply.",
+    },
+    mood: {
+      kind: "enum",
+      values: ["off", "on", "confused", "frustrated"],
+      describe:
+        "Pairing with Libraries' Mood recognition model (dither only). off = always the calm look; on = the " +
+        "beam follows the model's live reading of the pointer; confused / frustrated hold that look to preview " +
+        "it (confused is calmer and less dense, frustrated calmer still with muted colours).",
+      when: "look is dither",
+    },
   },
   relevant(params) {
     const size = String(params.size ?? "md");
     const isPulse = size === "pulse-inner" || size === "pulse-outside";
     const staticColors = params.staticColors === true;
+    if (params.look === "dither") {
+      const keys = ["size", "look", "mood", "colorVariant", "strength", "duration", "radius", "active"];
+      if (size !== "sm") keys.push("cardScale");
+      return keys;
+    }
     const keys: string[] = [
       "size",
       "colorVariant",
@@ -260,7 +284,7 @@ export const BEAM_SPEC: LibrarySpec = {
       "radius",
       "active",
     ];
-    keys.push("core");
+    keys.push("core", "look");
     if (!staticColors) keys.push("hueRange", "hueShift");
     if (size === "line") keys.push("spikes");
     if (isPulse) keys.push("glowSx", "glowSy", "glowBoost");

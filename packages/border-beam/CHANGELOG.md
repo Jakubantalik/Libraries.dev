@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+### Added
+- `look="dither"`: the beam drawn as small square pixels on a canvas, in each type's own tuned dither (`sm` the comet, `md` lenses along the edge, `line` the sweep, the pulses an exhale with drifting dust), with dust trails and a pointer magnet. Loaded on first use, so the glow look does not grow.
+- `mood`: with the dither look, the beam answers to a mood (`'calm'`, `'confused'`, `'frustrated'`) or a Mood recognition reading as is, easing between a calm, a calmer and less dense, and a calmer, sparser and muted look.
+- `ditherPresets` export: each type's dither looks.
+
 ## 1.1.0
 
 ### Changed

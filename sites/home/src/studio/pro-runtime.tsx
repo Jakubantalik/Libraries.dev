@@ -79,7 +79,7 @@ let pending: Promise<VoiceGlowPro> | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
-function runtimeUrl(name: string): string {
+export function runtimeUrl(name: string): string {
   return import.meta.env.DEV ? `/__pro/${name}.js` : `${apiBase()}/runtime/${name}`;
 }
 

@@ -15,6 +15,32 @@ import type { CSSProperties, ReactNode, HTMLAttributes } from 'react';
 export type BorderBeamSize = 'sm' | 'md' | 'line' | 'pulse-outside' | 'pulse-inner';
 
 /**
+ * How the beam is drawn
+ * - 'glow': soft CSS gradients (default)
+ * - 'dither': a canvas of small square pixels, each type with its own tuned
+ *   dither (sm the comet on a pill, md edge lenses, line the sweep, the pulses
+ *   an exhale), with dust where the light has been and a pointer magnet
+ */
+export type BorderBeamLook = 'glow' | 'dither';
+
+/**
+ * The mood the beam answers to, with `look="dither"`: calm (its own look),
+ * confused (calmer, less dense) or frustrated (calmer still, sparser, its
+ * colours muted). Pass a mood, or a reading from Libraries' Mood recognition
+ * model as is (`useMood()`): its `mood` picks the look and its `reaction`
+ * (0..1) how far the look goes. 'lost' reads as confused; 'away' and null
+ * as calm.
+ */
+export type BorderBeamMood =
+  | 'calm'
+  | 'confused'
+  | 'frustrated'
+  | 'lost'
+  | 'away'
+  | null
+  | { mood: string | null; reaction?: number };
+
+/**
  * Theme mode for adapting beam colors to background
  */
 export type BorderBeamTheme = 'dark' | 'light' | 'auto';
@@ -83,6 +109,21 @@ export interface BorderBeamProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
    * @default 'md'
    */
   size?: BorderBeamSize;
+
+  /**
+   * How the beam is drawn: 'glow' (CSS gradients) or 'dither' (pixels on a
+   * canvas, each type with its own tuned dither).
+   * @default 'glow'
+   */
+  look?: BorderBeamLook;
+
+  /**
+   * With `look="dither"`, the mood the beam answers to: 'calm', 'confused' or
+   * 'frustrated', or a reading from the Mood recognition model as is
+   * (`useMood()`), whose reaction sets how far the look goes. The look eases
+   * between moods. Ignored by the glow look.
+   */
+  mood?: BorderBeamMood;
 
   /**
    * Color variant for the beam effect

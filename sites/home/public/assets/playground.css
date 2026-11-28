@@ -1379,7 +1379,9 @@ html[data-theme="dark"] .pg-lock-note {
 
 .pg-tabs-behind:hover .pg-lock-note--block,
 .pg-tab[data-locked="true"]:hover .pg-lock-note,
-.pg-tab[data-locked="true"]:focus-visible .pg-lock-note {
+.pg-tab[data-locked="true"]:focus-visible .pg-lock-note,
+.pg-tab[data-tip="true"]:hover .pg-lock-note,
+.pg-tab[data-tip="true"]:focus-visible .pg-lock-note {
   opacity: 1;
   transform: translate(-50%, 0) scale(1);
   transition-duration: var(--tt-in-dur);

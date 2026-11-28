@@ -11,9 +11,20 @@ import {
   type AnimationEvent,
   type MutableRefObject,
 } from 'react';
-import type { BorderBeamProps, BorderBeamTheme } from './types';
+import type { BorderBeamMood, BorderBeamProps, BorderBeamTheme } from './types';
 import { sizePresets, sizeThemePresets, generateBeamCSS, getPulseDriverConfig } from './styles';
 import { registerPulseInstance } from './pulseDriver';
+import type { DitherConfig, DitherController, MoodWeights } from './dither';
+
+/** A mood, or a Mood recognition reading, as how far each mood's look is in. */
+function moodTarget(mood: BorderBeamMood | undefined): MoodWeights {
+  const name = mood && typeof mood === 'object' ? mood.mood : mood;
+  const raw = mood && typeof mood === 'object' && typeof mood.reaction === 'number' ? mood.reaction : 1;
+  const amount = Math.max(0, Math.min(1, raw));
+  if (name === 'frustrated') return { confused: 0, frustrated: amount };
+  if (name === 'confused' || name === 'lost') return { confused: amount, frustrated: 0 };
+  return { confused: 0, frustrated: 0 };
+}
 
 function useSystemTheme(): 'dark' | 'light' {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -55,6 +66,8 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
     {
       children,
       size = 'md',
+      look = 'glow',
+      mood,
       colorVariant = 'colorful',
       theme = 'dark',
       staticColors = false,
@@ -201,6 +214,7 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
     const sizeConfig = sizePresets[size];
 
     const isPulse = size === 'pulse-inner' || size === 'pulse-outside';
+    const isDither = look === 'dither';
 
     const finalBorderRadius = customBorderRadius ?? detectedRadius ?? sizeConfig.borderRadius;
     const finalDuration = duration ?? (size === 'line' ? 3.1 : isPulse ? 2.3 : 1.96);
@@ -211,7 +225,11 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
 
     const cssStyles = useMemo(
       () =>
-        generateBeamCSS({
+        // The dither draws on canvases of its own: the wrapper only holds
+        // them, under the element outside and over its face inside.
+        isDither
+          ? `[data-beam="${id}"] {\n  position: relative;\n  border-radius: ${finalBorderRadius}px;\n  isolation: isolate;\n  overflow: ${size === 'pulse-outside' ? 'visible' : 'hidden'};\n}`
+          : generateBeamCSS({
           id,
           borderRadius: finalBorderRadius,
           borderWidth: sizeConfig.borderWidth,
@@ -231,6 +249,7 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
           glowSize,
         }),
       [
+        isDither,
         id,
         finalBorderRadius,
         sizeConfig.borderWidth,
@@ -254,11 +273,69 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
     // Runtime config for the JS breathing driver (null for non-pulse sizes).
     const driverConfig = useMemo(
       () =>
-        isPulse
+        isPulse && !isDither
           ? getPulseDriverConfig(size, resolvedTheme, finalDuration, finalHueRange, finalStaticColors, id)
           : null,
-      [isPulse, size, resolvedTheme, finalDuration, finalHueRange, finalStaticColors, id]
+      [isPulse, isDither, size, resolvedTheme, finalDuration, finalHueRange, finalStaticColors, id]
     );
+
+    // ── The dither look ──────────────────────────────────────────────────
+    // Loaded on first use (the glow never pays for it), drawn on the wrapper,
+    // its looks rebuilt as props change and eased between moods.
+    const ditherRef = useRef<DitherController | null>(null);
+    const ditherConfig: DitherConfig = {
+      size,
+      theme: resolvedTheme,
+      colorVariant,
+      strength,
+      duration,
+    };
+    const ditherConfigRef = useRef(ditherConfig);
+    ditherConfigRef.current = ditherConfig;
+    const target = moodTarget(mood);
+    const targetRef = useRef(target);
+    targetRef.current = target;
+    const ditherOn = isDither && isActive && !isFading;
+
+    useEffect(() => {
+      if (!ditherOn) return;
+      const el = internalRef.current;
+      if (!el) return;
+      let cancelled = false;
+      let activated = 0;
+      import('./dither').then(({ createDither }) => {
+        if (cancelled) return;
+        ditherRef.current = createDither(el, ditherConfigRef.current, targetRef.current);
+        // The engine fades in over 0.6 s, as the glow does.
+        activated = window.setTimeout(() => onActivate?.(), 600);
+      });
+      return () => {
+        cancelled = true;
+        clearTimeout(activated);
+        ditherRef.current?.destroy();
+        ditherRef.current = null;
+      };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [ditherOn]);
+
+    useEffect(() => {
+      ditherRef.current?.update(ditherConfig);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [size, resolvedTheme, colorVariant, strength, duration]);
+
+    useEffect(() => {
+      ditherRef.current?.setMood(target);
+    }, [target.confused, target.frustrated]);
+
+    // Turned off: the dither has no fade-out animation to end on, so it
+    // settles here.
+    useEffect(() => {
+      if (!isDither || !isFading) return;
+      setIsActive(false);
+      setIsFading(false);
+      onDeactivate?.();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isDither, isFading]);
 
     // Drive the Pulse breathing from the shared, fps-capped rAF loop while the
     // instance is on, onscreen, and the user hasn't requested reduced motion.
@@ -306,6 +383,7 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
           {...props}
           ref={setRefs}
           data-beam={id}
+          data-look={isDither ? 'dither' : undefined}
           data-active={isActive && !isFading ? '' : undefined}
           data-fading={isFading ? '' : undefined}
           data-paused={isActive && !isFading && !isVisible ? '' : undefined}
@@ -314,7 +392,7 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
           onAnimationEnd={handleAnimationEnd}
         >
           {children}
-          <div data-beam-bloom />
+          {!isDither && <div data-beam-bloom />}
         </div>
       </>
     );

@@ -73,6 +73,45 @@ speed via `duration` (defaults to `2.3`).
 > your child has no border, add a subtle 1px border (or `box-shadow: inset 0 0 0 1px`)
 > so the edge stays defined while the beam is faded out.
 
+## Looks
+
+`look` sets how the beam is drawn: `'glow'` (soft CSS gradients, the default) or `'dither'`, the beam's light as small square pixels on a canvas, each type with its own tuned dither:
+
+| Type | Dither |
+|------|--------|
+| `sm` | The comet: a block of light with its tail pulled in, for pills and buttons |
+| `md` | Lenses of light along the edge, deep where the colours are, dark between |
+| `line` | The sweep along the bottom edge, rays rising, a white dot at its foot |
+| `pulse-outside` | The exhale: the glow breathes outside the element and breaks up into drifting dust |
+| `pulse-inner` | The exhale inside the border, its dust drifting inward |
+
+```tsx
+<BorderBeam look="dither" size="sm">
+  <button>Generating…</button>
+</BorderBeam>
+```
+
+The dither keeps `size`, `colorVariant`, `theme`, `strength`, `duration`, `borderRadius` and `active`; the glow's styling props (`brightness`, `saturation`, `glowSize`, `hueRange`, `staticColors`, `css`) do not apply. Lit pixels near the pointer fly to it and spring home, and dust is left where the light has been. It loads on first use, so the glow never pays for it.
+
+### Mood
+
+With `look="dither"`, `mood` makes the beam answer to how someone seems to be doing: `'confused'` is calmer and less dense, `'frustrated'` calmer still with muted colours, and the look eases between them. Pass a mood, or a reading from Libraries.dev's [Mood recognition](https://libraries.dev/mood-recognition) model as is, whose `reaction` sets how far the look goes:
+
+```tsx
+import { useMood } from './mood-recognition'; // the kit, a separate download
+
+function Composer() {
+  const reading = useMood(); // inside <MoodProvider model={model}>
+  return (
+    <BorderBeam look="dither" mood={reading}>
+      <Card />
+    </BorderBeam>
+  );
+}
+```
+
+`'lost'` reads as confused; `'away'` and `null` as calm.
+
 ## Color variants
 
 Four color palettes are available:
@@ -126,6 +165,8 @@ const [active, setActive] = useState(true);
 |------|------|---------|-------------|
 | `children` | `ReactNode` | — | Content to wrap |
 | `size` | `'sm' \| 'md' \| 'line' \| 'pulse-outside' \| 'pulse-inner'` | `'md'` | Size/type preset |
+| `look` | `'glow' \| 'dither'` | `'glow'` | Soft gradients, or pixels in each type's own tuned dither |
+| `mood` | `'calm' \| 'confused' \| 'frustrated' \| 'lost' \| 'away' \| null \| { mood, reaction }` | — | With `look="dither"`: the mood the beam answers to, or a Mood recognition reading |
 | `colorVariant` | `'colorful' \| 'mono' \| 'ocean' \| 'sunset'` | `'colorful'` | Color palette |
 | `theme` | `'dark' \| 'light' \| 'auto'` | `'dark'` | Background adaptation |
 | `strength` | `number` | `1` | Effect opacity (0–1), only affects the beam layers |
