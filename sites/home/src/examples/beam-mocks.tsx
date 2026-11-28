@@ -51,26 +51,19 @@ export function SearchIcon() {
   );
 }
 
+/* The video prompt (Figma Portfolio 2244:6560): a label, the prompt, an
+   add button and Generate. */
 export function MockChatInput() {
   return (
-    <div className="mock-chat" role="img" aria-label="Chat input UI example with border beam effect">
-      <div className="mock-chat-inner">
-        <div className="pill">
-          <AtSignIcon />
+    <div className="mock-chat" role="img" aria-label="Video prompt UI example with border beam effect">
+      <div className="vp-label">Prompt</div>
+      <div className="vp-text">Generate a video of Porsche car racing in 1980</div>
+      <div className="vp-row">
+        <div className="vp-chip vp-add">
+          <img src="/assets/icons/plus-16.svg" width={16} height={16} alt="" />
         </div>
-        <div className="placeholder">Build anything...</div>
-        <div className="bottom-row">
-          <div className="tag">
-            Agent
-            <ChevronDownIcon />
-          </div>
-          <div className="tag">
-            Auto
-            <ChevronDownIcon />
-          </div>
-          <div className="send-btn">
-            <ArrowUpIcon />
-          </div>
+        <div className="vp-chip vp-go">
+          <span>Generate</span>
         </div>
       </div>
     </div>

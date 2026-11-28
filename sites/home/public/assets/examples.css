@@ -78,109 +78,91 @@
 
 
 /* ─── Mock UI: Chat input ──────────────────────────────────── */
+/* The video prompt (Figma Portfolio 2244:6560): a frosted card with a
+   label, the prompt, an add button and Generate. */
 
 .mock-chat {
-  width: 348px;
+  --vp-bg: rgba(29, 29, 29, 0.7);
+  --vp-border: rgba(44, 47, 54, 0.52);
+  --vp-glow: rgba(255, 255, 255, 0.02);
+  --vp-label: #808080;
+  --vp-text: #d8d8d8;
+  --vp-chip-bg: rgba(255, 255, 255, 0.06);
+  --vp-chip-line: rgba(255, 255, 255, 0.04);
+  --vp-chip-top: rgba(255, 255, 255, 0.04);
+  --vp-chip-text: #efefef;
+  box-sizing: border-box;
+  width: 376px;
   max-width: 100%;
+  height: 148px;
+  display: flex;
+  flex-direction: column;
+  padding: 15px 16px 16px 14px;
+  border: 1px solid var(--vp-border);
   border-radius: 20px;
-  border: none;
-  background: var(--c-mock-bg);
-  box-shadow:
-    inset 0 0 0 1px var(--c-mock-border),
-    inset 0 0 50px 0 var(--c-mock-glow);
+  background: var(--vp-bg);
+  box-shadow: inset 0 0 50px 0 var(--vp-glow);
+  font-family: Inter, var(--font-sans);
+  font-size: 14px;
+  line-height: 16px;
   overflow: hidden;
   position: relative;
 }
 
-.mock-chat-inner {
-  padding: 7px 7px 8px;
-  display: flex;
-  flex-direction: column;
-  height: 122px;
+.mock-chat .vp-label {
+  margin-left: 2px;
+  color: var(--vp-label);
 }
 
-.mock-chat .pill {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  height: 24px;
-  padding: 0 4px;
-  margin-left: 1px;
-  border-radius: 36px;
-  background: var(--c-mock-chip-bg);
-  box-shadow:
-    inset 0 0 0 1px var(--c-mock-chip-line),
-    inset 0 1px 0 0 var(--c-mock-chip-top);
+.mock-chat .vp-text {
+  margin: 13px 0 0 2px;
+  color: var(--vp-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.mock-chat .pill svg {
-  width: 16px;
-  height: 16px;
-}
-
-.mock-chat .placeholder {
-  font-size: 13px;
-  line-height: 16px;
-  color: var(--c-mock-placeholder);
-  padding: 16px 4px 0;
-}
-
-.mock-chat .bottom-row {
+.mock-chat .vp-row {
   display: flex;
   align-items: center;
-  gap: 8px;
   margin-top: auto;
   /* Above the effect's layers (z 1–4). */
   position: relative;
   z-index: 5;
 }
 
-.mock-chat .tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 24px;
-  padding: 0 6px 0 8px;
-  border-radius: 36px;
-  background: var(--c-mock-chip-bg);
-  box-shadow:
-    inset 0 0 0 1px var(--c-mock-chip-line),
-    inset 0 1px 0 0 var(--c-mock-chip-top);
-  font-size: 12px;
-  line-height: 14px;
-  color: var(--c-mock-tag-text);
-}
-
-/* Keep the Agent/Auto cluster inset symmetric with the bottom inset (8px). */
-.mock-chat .bottom-row .tag:first-child {
-  margin-left: 1px;
-}
-
-.mock-chat .tag svg {
-  width: 16px;
-  height: 16px;
-}
-
-.mock-chat .send-btn {
+.mock-chat .vp-chip {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: none;
+  height: 36px;
   border-radius: 36px;
-  background: var(--c-mock-chip-bg);
+  background: var(--vp-chip-bg);
   box-shadow:
-    inset 0 0 0 1px var(--c-mock-chip-line),
-    inset 0 1px 0 0 var(--c-mock-chip-top);
-  margin-left: auto;
-  cursor: default;
-  padding: 0 8px;
+    inset 0 0 0 1px var(--vp-chip-line),
+    inset 0 1px 0 0 var(--vp-chip-top),
+    inset 0 0 50px 0 var(--vp-glow);
 }
 
-.mock-chat .send-btn svg {
-  width: 16px;
-  height: 16px;
+.mock-chat .vp-add {
+  width: 36px;
+}
+
+.mock-chat .vp-add img {
+  display: block;
+}
+
+.mock-chat .vp-go {
+  margin-left: auto;
+  min-width: 90px;
+  padding: 0 16px;
+  font-size: 13px;
+  line-height: 14px;
+  font-weight: 500;
+  color: var(--vp-chip-text);
+}
+
+.mock-chat .vp-go span {
   opacity: 0.5;
 }
 
@@ -967,6 +949,15 @@
    dark); the Studio's light theme flips them here so the beam is judged
    on a white card. */
 html[data-theme="light"] .mock-chat {
+  --vp-bg: rgba(255, 255, 255, 0.85);
+  --vp-border: rgba(0, 0, 0, 0.08);
+  --vp-glow: rgba(0, 0, 0, 0.015);
+  --vp-label: #9a9a9a;
+  --vp-text: #303030;
+  --vp-chip-bg: rgba(0, 0, 0, 0.04);
+  --vp-chip-line: rgba(0, 0, 0, 0.03);
+  --vp-chip-top: rgba(255, 255, 255, 0.6);
+  --vp-chip-text: #1a1a1a;
   --c-mock-bg: #ffffff;
   --c-mock-border: rgba(0, 0, 0, 0.08);
   --c-mock-chip-bg: rgba(0, 0, 0, 0.04);
@@ -979,6 +970,10 @@ html[data-theme="light"] .mock-chat {
   --c-mock-tag-text: #3f434a;
   --c-mock-text: #303030;
   --c-mock-text-strong: #111111;
+}
+
+html[data-theme="light"] .mock-chat .vp-add img {
+  filter: invert(1);
 }
 
 html[data-theme="light"] .mock-vchat {

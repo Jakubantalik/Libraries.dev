@@ -111,11 +111,16 @@
     .code-copy[data-copied="true"] .icon-check { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); }
 
     /* Demo card wrapped by the beam on the playground stage */
+    /* The fill and shadow of the prompt cards (Figma Portfolio 2244:6595):
+       a frosted fill, a 1px ring and a faint inner glow. */
     .beam-card {
       width: 250px;
       padding: 24px 26px;
       border-radius: 16px;
-      background: #1d1d1d;
+      background: rgba(29, 29, 29, 0.7);
+      box-shadow:
+        inset 0 0 0 1px rgba(44, 47, 54, 0.52),
+        inset 0 0 50px 0 rgba(255, 255, 255, 0.02);
       display: flex;
       flex-direction: column;
       gap: 10px;
