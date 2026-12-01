@@ -118,12 +118,13 @@ The playground's live snippet keeps only non-default props. For example, Line + 
 | Prop | Values | Default | What it does |
 | --- | --- | --- | --- |
 | `size` | `"md"`, `"line"`, `"pulse-inner"`, `"pulse-outside"` (tuner); `"sm"` (Copy prompt) | `"md"` | Beam type. `md` full-border travelling beam, `line` bottom-edge travelling glow, `sm` compact beam for button-sized elements, `pulse-inner` breathes inside the border, `pulse-outside` blooms outward |
+| `look` | `"glow"`, `"dither"` (Look) | `"glow"` | How the beam is drawn. `glow` soft CSS gradients; `dither` small square pixels on a canvas, each type with its own tuned dither, dust trails and a pointer magnet (loads on first use) |
 | `colorVariant` | `"colorful"`, `"mono"` (tuner); `"ocean"`, `"sunset"` (Copy prompt) | `"colorful"` | Palette. `colorful` full spectrum, `mono` grayscale (always static, softer), `ocean` blues and purples, `sunset` oranges and reds |
 | `active` | `true`, `false` (Play / Pause) | `true` | Runs the effect. Switching fades in (0.6 s) or out (0.5 s); when off, no effect layers render |
 | `strength` | `0` to `1` (Copy prompt) | `1` | Opacity of the beam layers only. Never dims the wrapped content |
 | `theme` | `"dark"`, `"light"` (Copy prompt) | `"dark"` | Tunes glow colours and blending for a dark or light surface. The package types also accept `"auto"`, which follows `prefers-color-scheme` |
 
-Tuner to props: **Family** is not a prop. It only switches which **Type** tabs show (Rotate: Large = `md`, Line = `line`; Pulse: Pulse Inner, Pulse Outside). **Type** sets `size`. **Color** sets `colorVariant`. **Play / Pause** sets `active`. The stage is always `theme="dark"`. The page's "Copy prompt" text adds `sm`, `ocean`, `sunset`, `strength` and `theme`. The web component also forwards any standard `<div>` attribute (`className`, `style`, `id`, `data-*`, `ref`) to the wrapper.
+Tuner to props: **Family** is not a prop. It only switches which **Type** tabs show (Rotate: Large = `md`, Line = `line`; Pulse: Pulse Inner, Pulse Outside). **Type** sets `size`. **Look** sets `look`. **Success** shows the Pro done moments (Fall, Wave) locked. **Color** sets `colorVariant`. **Play / Pause** sets `active`. The stage is always `theme="dark"`. The page's "Copy prompt" text adds `sm`, `ocean`, `sunset`, `strength` and `theme`. The web component also forwards any standard `<div>` attribute (`className`, `style`, `id`, `data-*`, `ref`) to the wrapper.
 
 ## Recipes
 
@@ -244,6 +245,8 @@ function usePrefersReducedMotion() {
 - Four more palettes (Forest, Candy, Ice, Gold) and the full Type set in one bench, in dark and light.
 - Motion and glow styling: duration, corner radius, glow size, brightness, saturation, per-layer stroke / inner glow / bloom, hue range and hue shift, line spikes, pulse glow spread and boost.
 - An Agent tab that tunes the beam from a description and can rewrite the beam's stylesheet itself.
+- A success moment for `done` with the dither look, from the Pro skill (`border-beam-pro`): Fall (the beam keeps moving while its pixels drop off and fall) or Wave (a ring of dust flies off the edge). Without it, `done` just fades the light out.
+- Mood recognition pairing for the dither look: the beam turns calmer when someone seems confused or frustrated.
 - Saved presets per theme, and exported React, React Native and SwiftUI snippets that match the tuning.
 
 Tune it visually in the Studio at https://libraries.dev/studio, or install the Pro skill.

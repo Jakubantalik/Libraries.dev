@@ -42,7 +42,7 @@ const SM: DitherPreset = {
  *  Confused looks as calm does; frustrated thins the edge and slows. */
 const MD: DitherPreset = {
   calm: {
-    magnet: 0.6, type: 'rotate', region: 'inner', whiten: 1.3, duration: 2.8, depth: 71, stroke: 1.15, wash: 0.35,
+    magnet: 0.6, type: 'rotate', region: 'inner', pixelSize: 0.7, whiten: 1.3, duration: 2.8, depth: 71, stroke: 1.15, wash: 0.35,
     edgeWidth: 1.8, lean: 0.51, arc: 0.58, unequal: 1, track: 1, ghost: 'all', ghostAlpha: 0, halo: 0.8, dust: 1.45,
     doneFade: 0.35, brightness: 1.45,
   },

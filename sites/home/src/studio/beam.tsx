@@ -563,9 +563,7 @@ export function BeamStudio({ visible = true, theme = "dark" }: { visible?: boole
           </PgGroup>
           <PgGroup label="Success">
             <span style={{ display: "block", fontSize: 12, lineHeight: 1.5, opacity: 0.6, margin: "0 0 10px" }}>
-              What the beam does when the work is done (<code>done</code>): with Fall it keeps moving while its pixels
-              drop off and fall; with Wave the light fades as a ring of dust flies off the edge. Libraries Pro: it
-              loads with your Pro account, and <code>npx libraries-dev skill --pro</code> brings it to your project.
+              What the beam does when the work is done.
             </span>
             <PgTabs
               label="Success"
