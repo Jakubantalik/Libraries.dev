@@ -234,6 +234,40 @@
         signup.remove();
       }
     }
+    // Mobile menu: the same "Join for free", above "Sign in", while signed
+    // out (phones have no 3-dot menu). The href is the fallback.
+    var mobileSigninCta = document.getElementById("mobile-signin");
+    var mobileJoin = document.getElementById("mobile-join");
+    if (mobileSigninCta && !state.authenticated && !mobileJoin) {
+      // Styled here, not in site.css: pro, account and success inline their
+      // own menu CSS. The site's blue (the hero's Get full access); Sign in
+      // follows 8px under. The html prefix outranks those inlined copies.
+      if (!document.getElementById("mobile-join-style")) {
+        var joinStyle = document.createElement("style");
+        joinStyle.id = "mobile-join-style";
+        joinStyle.textContent =
+          'html .mobile-menu-cta.mobile-menu-cta--join,html[data-theme="dark"] .mobile-menu-cta.mobile-menu-cta--join{background:#0071fc;color:#fff}' +
+          'html .mobile-menu-cta.mobile-menu-cta--join:hover,html[data-theme="dark"] .mobile-menu-cta.mobile-menu-cta--join:hover{background:#1a7dff}' +
+          'html .mobile-menu-cta.mobile-menu-cta--join:active,html[data-theme="dark"] .mobile-menu-cta.mobile-menu-cta--join:active{background:#0063e0}' +
+          ".mobile-menu-cta--join+.mobile-menu-cta{margin-top:8px}";
+        document.head.appendChild(joinStyle);
+      }
+      mobileJoin = document.createElement("a");
+      mobileJoin.className = "mobile-menu-cta mobile-menu-cta--join";
+      mobileJoin.id = "mobile-join";
+      mobileJoin.href = "/pro.html";
+      mobileJoin.textContent = "Join for free";
+      mobileJoin.addEventListener("click", function (e) {
+        e.preventDefault();
+        // site.js closes the mobile menu on Escape.
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        if (state.authenticated) location.href = "account.html";
+        else signIn({ signup: "site", title: "Join for free", sub: "Get access to the latest models\nand libraries." });
+      });
+      mobileSigninCta.parentNode.insertBefore(mobileJoin, mobileSigninCta);
+    } else if (state.authenticated && mobileJoin) {
+      mobileJoin.remove();
+    }
     // 3-dot "More" button becomes the user's avatar while signed in
     // (Figma 1425:38996) — the menu behind it stays the same and already
     // reads Account / Sign out / Support in this state. There is no separate
@@ -929,6 +963,9 @@
       "background:#fff;border:1px solid #dcdcdc;border-radius:60px;outline:none;" +
       "will-change:transform;transition:border-color 120ms ease}" +
       ".tp-modal-input::placeholder{color:#828282}" +
+      // 16px on phones and touch screens, so iOS Safari does not zoom the
+      // page when a field takes focus (as on Transitions.dev).
+      "@media (max-width:767px),(pointer:coarse){.tp-modal-input{font-size:16px}}" +
       ".tp-modal-input:focus{border:1.5px solid #585858;padding-left:11.5px}" +
       ".tp-modal-input.is-error,.tp-modal-input.is-error:focus{border:1.5px solid #e23014;padding-left:11.5px}" +
       'html[data-theme="dark"] .tp-modal-input{background:#151517;color:#f2f2f2;border-color:#3a3a3d}' +
