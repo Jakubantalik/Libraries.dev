@@ -110,7 +110,29 @@ function Composer() {
 }
 ```
 
-`'lost'` reads as confused; `'away'` and `null` as calm.
+`'lost'` reads as confused; `'away'` and `null` as calm. Switching moods eases every value over about a second and a half, the edge's width too.
+
+### Done
+
+`done` says the work the beam stood for has finished. With the dither look its light fades out (back to `false`, the beam returns); with the glow look it is the same as `active={false}`.
+
+```tsx
+<BorderBeam look="dither" done={isDone}>
+  <PromptInput />
+</BorderBeam>
+```
+
+With [Libraries Pro](https://libraries.dev/pricing), `success` plays a moment instead: **Fall** (the beam keeps moving while its pixels drop off and fall) or **Wave** (a ring of dust flies off the edge). The plugin comes with the Pro skill (`npx libraries-dev skill --pro` copies `border-beam-pro/` into your project) and is tuned in the [Studio](https://libraries.dev/studio):
+
+```tsx
+import { beamSuccess } from './border-beam-pro';
+
+const success = beamSuccess({ style: 'fall' }); // once, outside render
+
+<BorderBeam look="dither" done={isDone} success={success}>
+  <PromptInput />
+</BorderBeam>
+```
 
 ## Color variants
 
@@ -167,6 +189,8 @@ const [active, setActive] = useState(true);
 | `size` | `'sm' \| 'md' \| 'line' \| 'pulse-outside' \| 'pulse-inner'` | `'md'` | Size/type preset |
 | `look` | `'glow' \| 'dither'` | `'glow'` | Soft gradients, or pixels in each type's own tuned dither |
 | `mood` | `'calm' \| 'confused' \| 'frustrated' \| 'lost' \| 'away' \| null \| { mood, reaction }` | — | With `look="dither"`: the mood the beam answers to, or a Mood recognition reading |
+| `done` | `boolean` | `false` | The work is done: the light goes out (the dither fades, or plays `success`); the glow turns off |
+| `success` | `BorderBeamSuccess \| null` | — | With `look="dither"`: the moment `done` plays, a plugin from Libraries Pro |
 | `colorVariant` | `'colorful' \| 'mono' \| 'ocean' \| 'sunset'` | `'colorful'` | Color palette |
 | `theme` | `'dark' \| 'light' \| 'auto'` | `'dark'` | Background adaptation |
 | `strength` | `number` | `1` | Effect opacity (0–1), only affects the beam layers |

@@ -8,6 +8,8 @@ export type {
   BorderBeamColorVariant,
   BorderBeamLook,
   BorderBeamMood,
+  BorderBeamSuccess,
+  BorderBeamSuccessController,
   SizeConfig,
   ThemeColors,
 } from './types';

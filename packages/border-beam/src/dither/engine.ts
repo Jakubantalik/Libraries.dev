@@ -15,6 +15,10 @@
  * - dust where the light has been, and a magnet: the few lit pixels nearest
  *   the pointer fly to it and spring home.
  *
+ * When the work is done (complete()), the light fades out. A success plugin
+ * (setSuccess, from Libraries Pro) can take that moment over: it can shed the
+ * beam's pixels as it moves (beginShed) and draw what they become.
+ *
  * The geometry (palette blob places and sizes, conic stops, the pulse's
  * oscillators) is border-beam's own, from ../styles.ts.
  */
@@ -48,7 +52,7 @@ const reducedMotion = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-r
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 
 /** A fixed 0–1 value per cell, so a cell's choices hold from frame to frame. */
-function hash(c, r) {
+export function hash(c, r) {
   let h = Math.imul(c, 0x27d4eb2d) ^ Math.imul(r, 0x165667b1);
   h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
   h ^= h >>> 13;
@@ -60,7 +64,7 @@ function hash(c, r) {
 /** The nine palette blobs: centre (fraction of the box) and radii, px. */
 /** Rotate: the deepest lens, × the edge's width. */
 const LENS_DEPTH = 1.7;
-const RING = [
+export const RING = [
   [0.33, -0.074, 70, 40],
   [0.12, -0.05, 60, 35],
   [0.021, 0.683, 40, 70],
@@ -376,6 +380,24 @@ export const DEFAULTS = {
   dustAmount: 1,
   /** How far a drifting speck strays sideways, as a share of its drift. */
   dustScatter: 0.6,
+  /** Which way dust drifts: 0 along the border's normal, 1 straight out from
+   *  the element's centre. */
+  dustRadial: 0,
+  /** Quake: every so often a wave runs out from the element, a small ripple
+   *  through the dust that pushes each speck it passes and lights it a
+   *  little. Its height, px (0 = off), the seconds between waves, how fast
+   *  it travels (px/s) and how wide it is (px). */
+  quake: 0,
+  /** How much the lit pixels ride the wave too, 0–1 (0 = only the dust). */
+  quakePixels: 0,
+  /** A tremor as each wave starts, px (0 = none): everything shakes. */
+  quakeShake: 0,
+  quakeEvery: 3.2,
+  quakeSpeed: 40,
+  quakeWidth: 10,
+  /** Completed (complete()): the light fades out over this many seconds.
+   *  A success plugin can play its own moment instead. */
+  doneFade: 0.5,
   /** A speck's size, × a pixel's. */
   dustSize: 0.8,
   /** Hue drift: degrees each side (rotate), or the seconds of one sway
@@ -389,7 +411,12 @@ export const DEFAULTS = {
 };
 
 /** The options layout() reads: changing one rebuilds the grid. */
-export const LAYOUT_KEYS = ['region', 'pad', 'offset', 'gap', 'pixelSize', 'depth', 'edgeWidth', 'track', 'palette', 'lean', 'theme'];
+export const LAYOUT_KEYS = ['region', 'pad', 'offset', 'gap', 'pixelSize', 'palette', 'lean', 'theme', 'depthMax', 'edgeWidthMax', 'trackMax'];
+/** How far the light reaches: these ease from frame to frame (a mood's
+ *  thinner edge narrows smoothly). The grid's cells are laid out for the
+ *  furthest any look reaches (depthMax, edgeWidthMax, trackMax when given),
+ *  so only going past that lays them out again. */
+const REACH_KEYS = ['depth', 'edgeWidth', 'track'];
 /** The options the halo's CSS is built from. */
 const HALO_KEYS = ['haloBlur', 'haloSaturate'];
 
@@ -407,7 +434,15 @@ function loop(ts) {
   raf = requestAnimationFrame(loop);
   const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0;
   last = ts;
-  instances.forEach((inst) => inst.visible && inst.frame(dt));
+  instances.forEach((inst) => {
+    if (!inst.visible) return;
+    // Paused: the picture holds, redrawn only when its options or size change.
+    if (!inst.paused) inst.frame(dt);
+    else if (inst.dirty) {
+      inst.dirty = false;
+      inst.frame(0);
+    }
+  });
 }
 
 function startLoop() {
@@ -446,6 +481,13 @@ class BeamDither {
     this.visible = true;
     this.t = Math.random() * 20;
     this.fadeIn = 0;
+    // Completed: the light fades out (lightK to 0), or a success plugin plays
+    // its moment; resumed, the light fades back in.
+    this.done = false;
+    this.lightK = 1;
+    this.success = null;
+    this.paused = false;
+    this.dirty = true;
 
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     const layer = document.createElement('div');
@@ -498,9 +540,14 @@ class BeamDither {
   set(options) {
     const prev = this.o;
     this.o = { ...this.o, ...options };
+    this.dirty = true;
     // Only what the grid is built from needs a new layout; anything else
-    // (timing, light, dust) applies on the next frame and keeps the dust.
-    if (LAYOUT_KEYS.some((k) => prev[k] !== this.o[k])) this.layout();
+    // (timing, light, reach within the laid-out bound, dust) applies on the
+    // next frame and keeps the dust.
+    const o = this.o;
+    const lb = this.lb;
+    const reachOut = REACH_KEYS.some((k) => prev[k] !== o[k] && (!lb || o[k] > lb[k] || o[k + 'Max'] == null));
+    if (reachOut || LAYOUT_KEYS.some((k) => prev[k] !== o[k])) this.layout();
     else if (HALO_KEYS.some((k) => prev[k] !== this.o[k])) this.styleHalo();
   }
 
@@ -524,6 +571,8 @@ class BeamDither {
     this.ro.disconnect();
     io?.unobserve(this.host);
     this.layer.remove();
+    this.success?.destroy?.();
+    this.success = null;
     delete this.host.__beamDither;
   }
 
@@ -531,7 +580,10 @@ class BeamDither {
    *  its distance from the border, the border's normal there, its angle
    *  around the centre (for the conic window) and its base colour. */
   layout() {
+    this.dirty = true;
     const o = this.o;
+    const prevCols = this.cols;
+    const prevRows = this.rows;
     const w = this.host.offsetWidth;
     const h = this.host.offsetHeight;
     if (!w || !h) return;
@@ -542,11 +594,19 @@ class BeamDither {
     const pad = outer ? o.pad + Math.max(0, o.offset || 0) : 0;
     const lw = w + pad * 2;
     const lh = h + pad * 2;
+    // The layer covers the element's border box (its size, w × h) plus the
+    // room: absolute insets are measured from inside the border, so they
+    // reach back out over it.
+    const bt = parseFloat(cs.borderTopWidth) || 0;
+    const br = parseFloat(cs.borderRightWidth) || 0;
+    const bb = parseFloat(cs.borderBottomWidth) || 0;
+    const bl = parseFloat(cs.borderLeftWidth) || 0;
+    this.border = { bt, br, bb, bl };
     Object.assign(this.layer.style, {
       // Outside, the light sits under the element (its container must be a
       // stacking context, e.g. isolation: isolate); inside, over its face.
       zIndex: outer ? '-1' : '3',
-      inset: `${-pad}px`,
+      inset: `${-pad - bt}px ${-pad - br}px ${-pad - bb}px ${-pad - bl}px`,
       borderRadius: outer ? '0' : `${R}px`,
       overflow: outer ? 'visible' : 'hidden',
     });
@@ -590,12 +650,17 @@ class BeamDither {
     const y0 = (lh - rows * cell) / 2;
     Object.assign(this, { w, h, R, pad, lw, lh, cell, cols, rows, x0, y0 });
 
-    // The cells worth visiting: within the light's reach of the border.
-    const track = o.track > 0 ? Math.max(o.track, o.edgeWidth + 0.75) * cell : 0;
+    // The cells worth visiting: within the light's reach of the border, for
+    // the furthest any look reaches. The track's band is cut per frame.
+    const lbE = Math.max(o.edgeWidth, o.edgeWidthMax ?? 0);
+    const lbT = Math.max(o.track, o.trackMax ?? 0);
+    const lbD = Math.max(o.depth, o.depthMax ?? 0);
+    this.lb = { depth: lbD, edgeWidth: lbE, track: lbT };
+    const track = lbT > 0 ? Math.max(lbT, lbE + 0.75) * cell : 0;
     // Rotate: the deepest blob's lens reaches past the edge's own width
     // (and past the track: its ghost grid stays in the track).
-    const lens = o.type === 'rotate' ? cell * Math.max(0.2, o.edgeWidth, track ? o.track - 0.75 : 0) * LENS_DEPTH : 0;
-    const reach = Math.max(o.depth, o.edgeWidth * cell, track, lens) + cell * 2;
+    const lens = o.type === 'rotate' ? cell * Math.max(0.2, lbE, track ? lbT - 0.75 : 0) * LENS_DEPTH : 0;
+    const reach = Math.max(lbD, lbE * cell, track, lens) + cell * 2;
     const idx = [];
     const cx = w / 2;
     const cy = h / 2;
@@ -627,7 +692,7 @@ class BeamDither {
     this.hasE = new Float32Array(n);
     this.bump = new Float32Array(n);
     this.bumpB = new Float32Array(n);
-    this.out = new Uint8Array(n);
+    this.dIn = new Float32Array(n);
     this.gk = new Uint8Array(n);
     const ringW = new Float32Array(RING.length);
     // Blob radii scaled to the element (as pulse-outside measures it), so the
@@ -684,10 +749,9 @@ class BeamDither {
           ? sd < reach && esd > clearOut && esd < pad - cell
           : -sd < reach && (gap > 0 ? esd < -clearIn : esd < cell * 0.4);
         if (!inReach) continue;
-        if (track && d > Math.max(track, lens)) continue;
         idx.push(m);
-        // Past the track: lit only by a lens, never part of the ghost grid.
-        this.out[m] = track && d > track ? 1 : 0;
+        // How far in (or out) from the border: the track is cut from it.
+        this.dIn[m] = d;
         // The cell's colour: every blob pulls on it, nearest hardest, as the
         // beam's blurs run its colours together; its presence is how far
         // inside a blob it sits.
@@ -741,20 +805,26 @@ class BeamDither {
       }
     }
     this.idx = Int32Array.from(idx);
-    this.dust = new Float32Array(n);
-    this.dustC = new Int32Array(n);
-    // The magnet's springs, per cell (offset and velocity, px), and last
-    // frame's lit cells, to catch the nearest from.
-    this.mx = new Float32Array(n);
-    this.my = new Float32Array(n);
-    this.mvx = new Float32Array(n);
-    this.mvy = new Float32Array(n);
+    // The same grid as before (a mood or a tweak relaid it): its dust and
+    // springs carry over, so nothing jumps.
+    const same = this.dust && this.dust.length === n && prevCols === cols && prevRows === rows;
+    if (!same) {
+      this.dust = new Float32Array(n);
+      this.dustC = new Int32Array(n);
+      // The magnet's springs, per cell (offset and velocity, px).
+      this.mx = new Float32Array(n);
+      this.my = new Float32Array(n);
+      this.mvx = new Float32Array(n);
+      this.mvy = new Float32Array(n);
+      this.dustAny = false;
+      if (this.dropped) this.dropped = new Uint8Array(n);
+    }
+    // Last frame's lit cells, to catch the nearest from.
     this.litM = new Int32Array(n);
     this.litX = new Float32Array(n);
     this.litY = new Float32Array(n);
     this.litN = 0;
     this.mMoving = false;
-    this.dustAny = false;
     this.window = leanWindow(o.lean);
     this.frame(0);
   }
@@ -765,6 +835,14 @@ class BeamDither {
     if (!ctx || !idx) return;
     this.t += dt * o.speed;
     this.fadeIn = Math.min(1, this.fadeIn + dt / 0.6);
+    // Completed: the light goes out over about half a second; back, it
+    // returns as it first came in.
+    // Fall: the light stays up while the beam sheds its pixels, which is
+    // how it goes out.
+    const out = this.done && !this.shedding;
+    const outTau = Math.max(0.01, (o.doneFade ?? 0.5) / 3.3);
+    this.lightK += ((out ? 0 : 1) - this.lightK) * (1 - Math.exp(-dt / (out ? outTau : 0.22)));
+    if (Math.abs(this.lightK - (out ? 0 : 1)) < 0.002) this.lightK = out ? 0 : 1;
     // Opacity on the pixels' canvas (and the halo's, below), not the layer,
     // so the halo still blends with the page.
     if (this.opacityNow !== o.opacity) {
@@ -788,6 +866,7 @@ class BeamDither {
       hue = pulse ? PULSE_HUE_SWAY * Math.sin((TAU * t) / o.hueRange) : -hr + 2 * hr * ((1 - Math.cos((Math.PI * 2 * t) / 12)) / 2);
     }
     const M = mul3(saturateMatrix(o.saturation * (dark ? 1 : 1.15)), hueMatrix(hue)).map((v) => v * o.brightness * (dark ? 1 : 0.82));
+    this.M = M;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, this.lw, this.lh);
@@ -827,7 +906,15 @@ class BeamDither {
     const win = this.window;
     const P = pulse ? this.breath(t) : null;
     const pal = PALETTES[o.palette] || PALETTES.colorful;
-    const fade = this.fadeIn * this.fadeIn * (3 - 2 * this.fadeIn);
+    // Fallen: the pixels on screen became the falling ones; none light here
+    // until resumed.
+    const fade = this.fadeIn * this.fadeIn * (3 - 2 * this.fadeIn) * this.lightK * (this.fallen ? 0 : 1);
+    // Shedding (beginShed): once a cell has let go (the plugin's letGo), the
+    // first time the moving beam lights it its pixel drops off, handed to the
+    // plugin, and the cell stays dark.
+    const shed = this.shedding ? this.dropped : null;
+    const shedP = shed ? [] : null;
+    const letGo = shed ? this.letGo : null;
 
     const size = Math.max(1, cell * o.fill);
     const ghostSize = size * o.ghostSize;
@@ -836,6 +923,12 @@ class BeamDither {
     const LV = Math.max(2, Math.round(o.levels));
     const q = LV - 1;
     const edgeW = cell * Math.max(0.2, o.edgeWidth, o.track > 0 ? o.track - 0.75 : 0);
+    // The track's band this frame: cells past it and past the lenses show
+    // nothing; cells past it but within a lens show only the lens.
+    const trackNow = o.track > 0 ? Math.max(o.track, o.edgeWidth + 0.75) * cell : 0;
+    const lensNow = o.type === 'rotate' ? cell * Math.max(0.2, o.edgeWidth, trackNow ? o.track - 0.75 : 0) * LENS_DEPTH : 0;
+    const bandNow = trackNow ? Math.max(trackNow, lensNow) : Infinity;
+    const dIn = this.dIn;
     const falloff = Math.max(0.1, o.falloff);
     // Rotate: the beams, their direction, the window's and head's lengths.
     const beams = Math.max(1, Math.round(o.beams));
@@ -880,11 +973,30 @@ class BeamDither {
     // The magnet: the caught few, from last frame's lit pixels, then this
     // frame's list starts over.
     const mg = this.magnetBegin(dt, cell, x0, y0, cols, outer);
+    // The quake this frame: how far its front has run out from the border
+    // (outside from the border, inside from the light's depth in), how much
+    // of it is left, and the tremor that starts it.
+    const qA = reducedMotion?.matches ? 0 : Math.max(0, o.quake || 0);
+    let qFront = 0, qLeft = 0, qW = 1, qShakeX = 0, qShakeY = 0;
+    const qcx = this.pad + this.w / 2;
+    const qcy = this.pad + this.h / 2;
+    if (qA > 0) {
+      const every = Math.max(0.5, o.quakeEvery);
+      const tau = ((t % every) + every) % every;
+      qW = Math.max(2, o.quakeWidth);
+      qFront = (outer ? -qW : -o.depth - qW) + Math.max(5, o.quakeSpeed) * tau;
+      qLeft = Math.exp(-tau / (every * 0.55));
+      const tremor = Math.max(0, o.quakeShake || 0) * Math.exp(-tau / 0.22);
+      qShakeX = tremor * Math.sin(tau * 71);
+      qShakeY = tremor * Math.sin(tau * 53 + 1.3);
+    }
     let moving = false;
     this.litN = 0;
 
     for (let j = 0; j < idx.length; j++) {
       const m = idx[j];
+      if (dIn[m] > bandNow) continue;
+      const outM = trackNow > 0 && dIn[m] > trackNow;
       if (mosaic) lobeW.fill(0);
       const c = m % cols;
       const r = (m / cols) | 0;
@@ -906,6 +1018,29 @@ class BeamDither {
       }
       const s = sd[m];
       const depthIn = outer ? s : -s;
+      // The quake at this cell: a short ripple riding out from the centre.
+      let qEnv = 0;
+      this.qx = 0;
+      this.qy = 0;
+      this.qEnv = 0;
+      if (qA > 0) {
+        const u = (s - qFront) / qW;
+        qEnv = Math.abs(u) < 3 ? Math.exp(-u * u) * qLeft : 0;
+        let rx = x - qcx;
+        let ry = y - qcy;
+        const rl = Math.hypot(rx, ry) || 1;
+        rx /= rl;
+        ry /= rl;
+        const push = qA * qEnv * Math.sin(u * 2.4);
+        // The dust rides the whole wave; the lit pixels only their share.
+        this.qx = rx * push + qShakeX;
+        this.qy = ry * push + qShakeY;
+        this.qEnv = qEnv;
+        const lit = clamp01(o.quakePixels || 0);
+        px += rx * push * lit + qShakeX;
+        py += ry * push * lit + qShakeY;
+        qEnv *= lit;
+      }
       // Uneven: slow patches travel round the border; where one is, the
       // light is brighter and reaches further, between them it thins.
       let pn = 1;
@@ -1088,7 +1223,7 @@ class BeamDither {
         v *= 1 - patchDim * (1 - pn) * (1 - pn);
         v = Math.min(1, Math.pow(v, 1 + 0.6 * U) * (1 + 0.5 * U));
       }
-      v = clamp01(v * fade * o.strength);
+      v = clamp01(v * fade * o.strength * (1 + 0.35 * qEnv));
 
       // Lifted, so the soft edges still read as scattered pixels (voice's curve).
       const vv = v <= 0.004 ? 0 : Math.min(1, Math.pow(v, 0.65) * 1.15);
@@ -1096,14 +1231,22 @@ class BeamDither {
       // Density: how readily the dither lights a pixel for this much light.
       const vOn = vv * o.density;
       // Mosaic: every cell with light draws, its glyph sized by the light.
-      const on = mosaic ? vv >= MOSAIC_MIN : halftone ? vOn > 0.05 : vOn >= th * 0.92 + 0.03;
+      let on = mosaic ? vv >= MOSAIC_MIN : halftone ? vOn > 0.05 : vOn >= th * 0.92 + 0.03;
       // Every cell the light is on leaves dust, lit pixel or not.
-      const leave = o.dust > 0 && vv >= dustMinV && deposit > 0;
+      let leave = o.dust > 0 && vv >= dustMinV && deposit > 0;
+      let drop = false;
+      if (shed && letGo(c, r, x - this.pad, y - this.pad)) {
+        leave = false;
+        if (on && !shed[m]) {
+          shed[m] = 1;
+          drop = true;
+        } else on = false;
+      }
       let ghost = false;
       if (!on) {
         // Dust shows where the light has gone, in place of the faint grid.
         const dusted = this.dustDraw(m, c, r, x, y, s, dustSize, drift, vv);
-        ghost = !mosaic && !dusted && !this.out[m] && !(o.ghost === 'off' || (o.ghost === 'near' && vv < 0.06));
+        ghost = !mosaic && !dusted && !outM && !(o.ghost === 'off' || (o.ghost === 'near' && vv < 0.06));
         if (!ghost && !leave) continue;
       }
       // The colour through the filter chain, whitened at the head and where
@@ -1122,7 +1265,10 @@ class BeamDither {
       // fixed per cell).
       const gk = !mosaic ? 0 : pulse || line ? pickGlyph(lobeW, c, r) : this.gk[m];
       const key = (kr * LV + kg) * LV + kb + gk * LV3;
-      if (on || ghost) {
+      if (drop) {
+        // Dropping off: the plugin draws it from here on, starting this frame.
+        shedP.push(px, py, size, key);
+      } else if (on || ghost) {
         const into = on ? paths : ghosts;
         let p = into.get(key);
         if (!p) into.set(key, (p = new Path2D()));
@@ -1173,7 +1319,7 @@ class BeamDither {
     const gw = this.haloCanvas.width;
     const gh = this.haloCanvas.height;
     hc.clearRect(0, 0, gw, gh);
-    this.haloCanvas.style.opacity = String(Math.min(1, o.halo) * Math.min(1, o.strength) * clamp01(o.opacity) * (dark ? 1 : 0.55));
+    this.haloCanvas.style.opacity = String(Math.min(1, o.halo) * Math.min(1, o.strength) * clamp01(o.opacity) * (dark ? 1 : 0.55) * this.lightK);
     if (o.halo > 0) {
       hc.imageSmoothingEnabled = true;
       hc.imageSmoothingQuality = 'high';
@@ -1185,6 +1331,81 @@ class BeamDither {
         hc.globalCompositeOperation = 'source-over';
         hc.globalAlpha = 1;
       }
+    }
+    // Shedding: this frame's dropped pixels and specks go to the plugin, as
+    // [x, y, size, "r,g,b"] and [x, y, size, "r,g,b", alpha] in the
+    // element's border box.
+    if (shed && (shedP.length || this.shedD.length)) {
+      const pad = this.pad || 0;
+      const px = [];
+      for (let i = 0; i < shedP.length; i += 4) px.push(shedP[i] - pad, shedP[i + 1] - pad, shedP[i + 2], style(shedP[i + 3]).slice(4, -1));
+      const sp = [];
+      const D = this.shedD;
+      for (let i = 0; i < D.length; i += 5) {
+        const rgb = D[i + 3];
+        sp.push(D[i] - pad, D[i + 1] - pad, D[i + 2], `${(rgb >> 16) & 255},${(rgb >> 8) & 255},${rgb & 255}`, D[i + 4]);
+      }
+      this.shedD = [];
+      this.success?.drop?.(px, sp);
+    }
+    this.success?.frame?.(dt);
+  }
+
+  /** Completed: the light fades out over doneFade, or the success plugin
+   *  plays its moment (not with reduced motion: then it only fades). */
+  complete() {
+    if (this.done) return;
+    this.done = true;
+    if (!reducedMotion?.matches) this.success?.start?.();
+  }
+
+  /** Holds the picture where it is (the clock, the dust, the springs). */
+  pause() {
+    this.paused = true;
+  }
+
+  play() {
+    this.paused = false;
+  }
+
+  /** Back to work: the light fades in again. */
+  resume() {
+    this.done = false;
+    this.endShed(false);
+    this.fallen = false;
+    this.success?.resume?.();
+  }
+
+  /** A success plugin (Libraries Pro): a function given this beam and the
+   *  beam's type, returning { start, frame, drop, resume, destroy }, all
+   *  optional. Null takes it off. */
+  setSuccess(plugin, info) {
+    this.success?.destroy?.();
+    // With the beam's colours, so the plugin's specks can wear them.
+    this.success = plugin ? plugin(this, { ...(info || {}), ring: RING, palettes: PALETTES }) : null;
+  }
+
+  /** Starts shedding: the beam keeps moving, and each cell, once letGo(c, r,
+   *  x, y) says it has let go (x, y in the element's border box), drops its
+   *  pixel or dust speck the first time it is lit, to the plugin's drop(). */
+  beginShed(letGo) {
+    if (!this.dust) return;
+    this.shedding = true;
+    this.letGo = letGo;
+    this.dropped = new Uint8Array(this.dust.length);
+    this.shedD = [];
+  }
+
+  /** Stops shedding; out (the default) leaves the beam dark until resumed. */
+  endShed(out = true) {
+    this.shedding = false;
+    this.letGo = null;
+    this.dropped = null;
+    this.shedD = null;
+    if (out) {
+      this.fallen = true;
+      this.dust?.fill(0);
+      this.dustAny = false;
     }
   }
 
@@ -1382,7 +1603,8 @@ class BeamDither {
     const amount = Math.max(0.2, this.o.dustAmount);
     const th = (0.22 + 0.78 * hash(c + 17, r + 31)) / (0.6 + 0.4 * amount);
     if (d < th) return false;
-    const a = Math.min(1, (d - th) * 5) * Math.min(1, 0.85 + 0.07 * amount);
+    // A passing quake lights the speck a little.
+    const a = Math.min(1, Math.min(1, (d - th) * 5) * Math.min(1, 0.85 + 0.07 * amount) * (1 + 0.5 * (this.qEnv || 0)));
     const rgb = this.dustC[m];
     let px = x;
     let py = y;
@@ -1391,8 +1613,22 @@ class BeamDither {
       // Each speck drifts its own way: a little more or less, a little askew.
       const k = drift * (1 - d) * (0.6 + 0.8 * hash(c + 5, r + 9));
       const sc = this.o.dustScatter;
-      const tx = this.nx[m] * k + (hash(c, r + 3) - 0.5) * Math.abs(k) * sc;
-      const ty = this.ny[m] * k + (hash(c + 3, r) - 0.5) * Math.abs(k) * sc;
+      // Along the border's normal, or out from the centre, or between.
+      const rad = clamp01(this.o.dustRadial || 0);
+      let dx = this.nx[m];
+      let dy = this.ny[m];
+      if (rad > 0) {
+        const ox = x - this.pad - this.w / 2;
+        const oy = y - this.pad - this.h / 2;
+        const ol = Math.hypot(ox, oy) || 1;
+        dx = dx * (1 - rad) + (ox / ol) * rad;
+        dy = dy * (1 - rad) + (oy / ol) * rad;
+        const dl = Math.hypot(dx, dy) || 1;
+        dx /= dl;
+        dy /= dl;
+      }
+      const tx = dx * k + (hash(c, r + 3) - 0.5) * Math.abs(k) * sc;
+      const ty = dy * k + (hash(c + 3, r) - 0.5) * Math.abs(k) * sc;
       px += Math.round(tx / cell) * cell;
       py += Math.round(ty / cell) * cell;
       // Inner dust stays inside; outer dust never falls onto the element.
@@ -1411,9 +1647,17 @@ class BeamDither {
     // The magnet catches dust too: noted where it drifted to, drawn where
     // the pull has taken it.
     this.pushLit(m, px, py);
-    px += this.cox || 0;
-    py += this.coy || 0;
+    px += (this.cox || 0) + (this.qx || 0);
+    py += (this.coy || 0) + (this.qy || 0);
     const ctx = this.ctx;
+    if (this.shedding && this.letGo(c, r, x - this.pad, y - this.pad)) {
+      if (!this.dropped[m]) {
+        this.dropped[m] = 1;
+        this.shedD.push(px, py, size, rgb, a);
+      }
+      this.dust[m] = 0;
+      return true;
+    }
     ctx.fillStyle = `rgba(${(rgb >> 16) & 255},${(rgb >> 8) & 255},${rgb & 255},${a.toFixed(3)})`;
     if (this.o.shape === 'round') {
       ctx.beginPath();

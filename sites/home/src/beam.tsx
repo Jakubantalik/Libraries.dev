@@ -70,6 +70,11 @@ const LOOK_OPTIONS = [
   { value: "dither", label: "Dither" },
 ] as const;
 
+/* The done moment (`done` with the dither): a Libraries Pro plugin, so its
+   two styles show here locked, and play in the Studio. */
+const SUCCESS_OPTIONS = [{ value: "off", label: "Off" }] as const;
+const SUCCESS_LOCKED = ["Fall", "Wave"];
+
 /* Two palettes here; the other six live in the Studio and show locked. */
 const COLOR_OPTIONS = [
   { value: "colorful", label: "Colorful" },
@@ -190,6 +195,7 @@ function BeamPlayground() {
             extra={SIZES_LOCKED_BY_FAMILY[family]}
           />
           <PgTabs label="Look" options={LOOK_OPTIONS} value={look} onChange={setLook} />
+          <PgTabs label="Success" options={SUCCESS_OPTIONS} value="off" onChange={() => {}} extra={SUCCESS_LOCKED} />
           <PgTabs
             label="Color"
             options={COLOR_OPTIONS}

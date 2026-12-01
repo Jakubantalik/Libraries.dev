@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { BorderBeam, ditherPresets, type BorderBeamSize, type BorderBeamColorVariant, type BorderBeamLook, type BorderBeamMood } from "border-beam";
 import { ControlsPanel, PgTabs, PgSlider, PanelSep, Snippet, num, StageBar, PgGroup } from "./controls";
 import { checkCss, tpl, type CoreWiring } from "./core";
 import { ChatInputMock } from "../examples/beam-mocks";
 import { PRO_LOAD_NOTE } from "./pro-runtime";
 import { startMoodReading, stopMoodReading, useMoodReading } from "./mood-runtime";
+import { loadBeamPro, useBeamPro } from "./beam-runtime";
 
 /* The stylesheet the library generated for the visible beam, with its
    instance id swapped for the {id} placeholder the `css` prop substitutes —
@@ -93,6 +94,24 @@ const MOOD_TIPS: Record<MoodMode, string | undefined> = {
 };
 const READ_NAME: Record<string, string> = { frustrated: "frustrated", confused: "confused", lost: "lost", away: "away" };
 
+/* The success moment `done` plays (Libraries Pro, loaded at runtime): off
+   (the light just fades), fall (the beam sheds its pixels as it moves) or
+   wave (a ring of dust flies off the edge). */
+type SuccessStyle = "off" | "fall" | "wave";
+const SUCCESS_TIPS: Record<SuccessStyle, string | undefined> = {
+  off: undefined,
+  fall: "The beam keeps moving while its pixels drop off and fall",
+  wave: "The light fades as a ring of dust flies off the edge",
+};
+/* The Pro module's own defaults, so the snippet names only what changed
+   (the small pill's wave stays close). */
+const FALL_DEFAULTS = { shedOver: 0.81, gravity: 250, scatter: 32 };
+const waveReachFor = (size: BorderBeamSize) => (size === "sm" ? 14 : 34);
+const WAVE_LIFE = 1.15;
+/* A replay lets the beam come back for this long before it is done again,
+   so the fall has a beam to shed. */
+const REPLAY_MS = 900;
+
 /* The type's own duration for a look: the glow's defaults, or the one its
    dither was tuned at. */
 function defaultDurationFor(size: BorderBeamSize, look: BorderBeamLook): number {
@@ -161,6 +180,14 @@ export function BeamStudio({ visible = true, theme = "dark" }: { visible?: boole
   const [active, setActive] = useState(true);
   const [look, setLook] = useState<BorderBeamLook>("glow");
   const [moodMode, setMoodMode] = useState<MoodMode>("off");
+  const [successStyle, setSuccessStyle] = useState<SuccessStyle>("off");
+  const [done, setDone] = useState(false);
+  const [shedOver, setShedOver] = useState(FALL_DEFAULTS.shedOver);
+  const [gravity, setGravity] = useState(FALL_DEFAULTS.gravity);
+  const [scatter, setScatter] = useState(FALL_DEFAULTS.scatter);
+  const [waveReach, setWaveReach] = useState<number | null>(null);
+  const [waveLife, setWaveLife] = useState(WAVE_LIFE);
+  const { pro: beamPro, state: beamProState } = useBeamPro();
   const lookRef = useRef(look);
   lookRef.current = look;
   const { reading, state: moodState } = useMoodReading();
@@ -259,6 +286,46 @@ export function BeamStudio({ visible = true, theme = "dark" }: { visible?: boole
   const isPulseOutside = size === "pulse-outside";
   const isLine = size === "line";
   const isDither = look === "dither";
+
+  /* ── Success (Libraries Pro) ───────────────────────────────────────── */
+  const successOn = isDither && successStyle !== "off";
+  const reach = waveReach ?? waveReachFor(size);
+  useEffect(() => {
+    if (successOn) loadBeamPro().catch(() => {});
+  }, [successOn]);
+  const success = useMemo(
+    () =>
+      successOn && beamPro
+        ? beamPro.beamSuccess({
+            style: successStyle === "wave" ? "wave" : "fall",
+            fall: { shedOver, gravity, scatter },
+            wave: { reach, life: waveLife },
+          })
+        : null,
+    [successOn, beamPro, successStyle, shedOver, gravity, scatter, reach, waveLife]
+  );
+  /* Plays the done moment again: the beam comes back for a moment, then is
+     done, so every change can be seen. */
+  const replayTimer = useRef(0);
+  const replay = useCallback(() => {
+    clearTimeout(replayTimer.current);
+    setDone(false);
+    replayTimer.current = window.setTimeout(() => setDone(true), REPLAY_MS);
+  }, []);
+  const setDoneNow = useCallback((next: boolean) => {
+    clearTimeout(replayTimer.current);
+    setDone(next);
+  }, []);
+  useEffect(() => () => clearTimeout(replayTimer.current), []);
+  /* A new moment (a style or a setting) plays itself once it has loaded. */
+  const lastSuccess = useRef(success);
+  useEffect(() => {
+    if (success && success !== lastSuccess.current) replay();
+    lastSuccess.current = success;
+  }, [success, replay]);
+  const successStatus = !successOn
+    ? ""
+    : PRO_LOAD_NOTE[beamProState] || (done ? "Completed. Pick Generating to bring the beam back." : "");
   const defaultDuration = defaultDurationFor(size, look);
   const moodOn = isDither && moodMode !== "off";
   /* What the beam answers to: the live reading, or the held preview. */
@@ -301,6 +368,7 @@ export function BeamStudio({ visible = true, theme = "dark" }: { visible?: boole
   if (size !== "md") props.push(`size="${size}"`);
   if (isDither) props.push(`look="dither"`);
   if (moodOn) props.push("mood={reading}");
+  if (successOn) props.push("done={isDone}", "success={success}");
   if (colorVariant !== "colorful") props.push(`colorVariant="${colorVariant}"`);
   if (strength !== 100) props.push(`strength={${num(strength / 100)}}`);
   if (duration !== defaultDuration) props.push(`duration={${num(duration)}}`);
@@ -326,7 +394,27 @@ export function BeamStudio({ visible = true, theme = "dark" }: { visible?: boole
     ? `// Mood recognition: the kit and its model (MoodRecognition.json) are a\n// separate download, free with a Libraries.dev account.\nimport { useMood } from './mood-recognition';\n`
     : "";
   const moodDecl = moodOn ? `// Inside <MoodProvider model={model}>, around your app:\nconst reading = useMood();\n\n` : "";
-  const snippet = `import { BorderBeam } from 'border-beam';\n${moodImport}\n${coreDecl}${moodDecl}<BorderBeam${attrs}>\n  <Card>Content</Card>\n</BorderBeam>`;
+  /* The success moment: the Pro module's options that changed, once. */
+  let successImport = "";
+  let successDecl = "";
+  if (successOn) {
+    const opts: string[] = [`style: '${successStyle}'`];
+    if (successStyle === "fall") {
+      const f: string[] = [];
+      if (shedOver !== FALL_DEFAULTS.shedOver) f.push(`shedOver: ${num(shedOver)}`);
+      if (gravity !== FALL_DEFAULTS.gravity) f.push(`gravity: ${num(gravity)}`);
+      if (scatter !== FALL_DEFAULTS.scatter) f.push(`scatter: ${num(scatter)}`);
+      if (f.length) opts.push(`fall: { ${f.join(", ")} }`);
+    } else {
+      const w: string[] = [];
+      if (reach !== waveReachFor(size)) w.push(`reach: ${num(reach)}`);
+      if (waveLife !== WAVE_LIFE) w.push(`life: ${num(waveLife)}`);
+      if (w.length) opts.push(`wave: { ${w.join(", ")} }`);
+    }
+    successImport = `// Libraries Pro: \`npx libraries-dev skill --pro\` copies border-beam-pro/ into your project.\nimport { beamSuccess } from './border-beam-pro';\n`;
+    successDecl = `// Once, outside render:\nconst success = beamSuccess({ ${opts.join(", ")} });\n\n`;
+  }
+  const snippet = `import { BorderBeam } from 'border-beam';\n${moodImport}${successImport}\n${coreDecl}${successDecl}${moodDecl}<BorderBeam${attrs}>\n  <Card>Content</Card>\n</BorderBeam>`;
 
   /* The ports mirror the web props (border-beam-native/src/types.ts,
      BorderBeamKit/BorderBeam.swift) with two differences the snippets
@@ -396,6 +484,8 @@ export function BeamStudio({ visible = true, theme = "dark" }: { visible?: boole
             size={size}
             look={look}
             mood={moodProp}
+            done={successOn && done}
+            success={success}
             colorVariant={colorVariant}
             theme={theme}
             active={active}
@@ -468,6 +558,55 @@ export function BeamStudio({ visible = true, theme = "dark" }: { visible?: boole
             {moodStatus && (
               <span role="status" style={{ display: "block", fontSize: 12, lineHeight: 1.5, opacity: 0.7, margin: "2px 0 0" }}>
                 {moodStatus}
+              </span>
+            )}
+          </PgGroup>
+          <PgGroup label="Success">
+            <span style={{ display: "block", fontSize: 12, lineHeight: 1.5, opacity: 0.6, margin: "0 0 10px" }}>
+              What the beam does when the work is done (<code>done</code>): with Fall it keeps moving while its pixels
+              drop off and fall; with Wave the light fades as a ring of dust flies off the edge. Libraries Pro: it
+              loads with your Pro account, and <code>npx libraries-dev skill --pro</code> brings it to your project.
+            </span>
+            <PgTabs
+              label="Success"
+              hideLabel
+              options={(["off", "fall", "wave"] as const).map((v) => ({
+                value: v,
+                label: v === "off" ? "Off" : v === "fall" ? "Fall" : "Wave",
+                locked: v !== "off" && !isDither ? MOOD_LOOKS_NOTE : undefined,
+                tip: SUCCESS_TIPS[v],
+              }))}
+              value={isDither ? successStyle : "off"}
+              onChange={setSuccessStyle}
+            />
+            {successOn && (
+              <>
+                <PgTabs
+                  label="State"
+                  options={[
+                    { value: "working", label: "Generating" },
+                    { value: "done", label: "Completed" },
+                  ]}
+                  value={done ? "done" : "working"}
+                  onChange={(v) => setDoneNow(v === "done")}
+                />
+                {successStyle === "fall" ? (
+                  <>
+                    <PgSlider label="Shed over" value={shedOver} min={0} max={3} step={0.01} display={`${num(shedOver)}s`} onChange={setShedOver} />
+                    <PgSlider label="Gravity" value={gravity} min={0} max={1200} step={10} display={`${gravity}`} onChange={setGravity} />
+                    <PgSlider label="Scatter" value={scatter} min={0} max={120} step={1} display={`${scatter}`} onChange={setScatter} />
+                  </>
+                ) : (
+                  <>
+                    <PgSlider label="Reach" value={reach} min={4} max={120} step={1} display={`${reach}px`} onChange={setWaveReach} />
+                    <PgSlider label="Life" value={waveLife} min={0.3} max={4} step={0.05} display={`${num(waveLife)}s`} onChange={setWaveLife} />
+                  </>
+                )}
+              </>
+            )}
+            {successStatus && (
+              <span role="status" style={{ display: "block", fontSize: 12, lineHeight: 1.5, opacity: 0.7, margin: "2px 0 0" }}>
+                {successStatus}
               </span>
             )}
           </PgGroup>

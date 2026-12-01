@@ -68,6 +68,8 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
       size = 'md',
       look = 'glow',
       mood,
+      done = false,
+      success,
       colorVariant = 'colorful',
       theme = 'dark',
       staticColors = false,
@@ -94,7 +96,9 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
     const systemTheme = useSystemTheme();
     const internalRef = useRef<HTMLDivElement>(null);
 
-    const [isActive, setIsActive] = useState(active);
+    // Done, the glow simply goes out; the dither plays its done moment.
+    const wantActive = active && (look === 'dither' || !done);
+    const [isActive, setIsActive] = useState(wantActive);
     const [isFading, setIsFading] = useState(false);
     const [isVisible, setIsVisible] = useState(true);
     const [detectedRadius, setDetectedRadius] = useState<number | null>(null);
@@ -125,12 +129,12 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
     }, [customBorderRadius, children]);
 
     useEffect(() => {
-      if (active && !isActive && !isFading) {
+      if (wantActive && !isActive && !isFading) {
         setIsActive(true);
-      } else if (!active && isActive && !isFading) {
+      } else if (!wantActive && isActive && !isFading) {
         setIsFading(true);
       }
-    }, [active, isActive, isFading]);
+    }, [wantActive, isActive, isFading]);
 
     // Pause the (paint-heavy) animations while the element is scrolled offscreen.
     // This stops per-frame painting entirely for hidden instances without changing
@@ -226,9 +230,10 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
     const cssStyles = useMemo(
       () =>
         // The dither draws on canvases of its own: the wrapper only holds
-        // them, under the element outside and over its face inside.
+        // them, under the element outside and over its face inside. A
+        // success moment draws past the element, so nothing is cut then.
         isDither
-          ? `[data-beam="${id}"] {\n  position: relative;\n  border-radius: ${finalBorderRadius}px;\n  isolation: isolate;\n  overflow: ${size === 'pulse-outside' ? 'visible' : 'hidden'};\n}`
+          ? `[data-beam="${id}"] {\n  position: relative;\n  border-radius: ${finalBorderRadius}px;\n  isolation: isolate;\n  overflow: ${size === 'pulse-outside' || success ? 'visible' : 'hidden'};\n}`
           : generateBeamCSS({
           id,
           borderRadius: finalBorderRadius,
@@ -250,6 +255,7 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
         }),
       [
         isDither,
+        !!success,
         id,
         finalBorderRadius,
         sizeConfig.borderWidth,
@@ -289,6 +295,8 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
       colorVariant,
       strength,
       duration,
+      done,
+      success: success ?? null,
     };
     const ditherConfigRef = useRef(ditherConfig);
     ditherConfigRef.current = ditherConfig;
@@ -321,7 +329,7 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
     useEffect(() => {
       ditherRef.current?.update(ditherConfig);
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [size, resolvedTheme, colorVariant, strength, duration]);
+    }, [size, resolvedTheme, colorVariant, strength, duration, done, success]);
 
     useEffect(() => {
       ditherRef.current?.setMood(target);
