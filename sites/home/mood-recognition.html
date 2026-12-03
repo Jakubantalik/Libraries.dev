@@ -551,7 +551,9 @@
               <h3>In the browser, four times a second</h3>
               <p>142 KB of trees, 32 KB gzipped, bundled with your app. No LLM, no server, no network request at runtime.</p>
               <h3>Nothing recorded</h3>
-              <p>It reads positions, timings and facts about the elements under the pointer (a button, disabled, invalid), never text, field values or the screen. Nothing leaves the page, and no permission prompt.</p>
+              <p>It reads positions, timings and facts about the elements under the pointer (a button, disabled, invalid), never text, field values or the screen. Nothing leaves the page, and no permission prompt. The one thing kept between visits is the person&#x27;s usual pace, a few numbers (speed, presses, activity, wiggle) in <code>localStorage</code>; <code>baselineKey={null}</code> keeps even that in memory only.</p>
+              <h3>Made to adapt the interface, not to judge people</h3>
+              <p>Its readings describe the last few seconds of use, not the person. Use them while the page is open, to show a hint, bring forward what unlocks a step or offer a way out. The license rules out identifying people, profiling them, scoring them at work or school, judging honesty or fraud, and deciding prices or access.</p>
               <h3>Pair it with any component</h3>
               <p>The mood and the reaction are plain values: dim the locked Pay and lift the terms that unlock it, as above, show a hint, open a way out, or slow an animation down. React 18 or newer, any modern browser.</p>
             </div>
@@ -762,12 +764,15 @@ function predict(x: number[]) {
                 <li>Don&#x27;t use the model, its weights or its outputs to train, fine-tune, distil or evaluate a model that does the same job, or a kit to build one, other than for your own product under this license.</li>
                 <li>Keep the license and copyright notice that come with it. Every download includes <code>LICENSE-MODEL.md</code>.</li>
                 <li>Don&#x27;t use it in the European Union in a product aimed at or used by employees at work, job candidates or students, such as a workplace tool, a recruiting product or a learning platform.</li>
+                <li>Use its readings only to adapt the interface while it&#x27;s in use. Don&#x27;t use them, anywhere, to identify or authenticate anyone, to monitor or score people at work or in education, to judge honesty, deception or fraud risk, or to decide someone&#x27;s access, eligibility, price or offer.</li>
+                <li>Don&#x27;t store or send its readings with anything that identifies the person. Totals that identify no one are fine.</li>
               </ul>
               <h2>Good to know</h2>
               <ul>
                 <li><strong>Ownership</strong> The model and the kits stay Libraries.dev&#x27;s. Your products, code and data stay yours.</li>
                 <li><strong>Breaches</strong> The license ends if it is broken, and comes back if the breach is fixed within 30 days.</li>
                 <li><strong>No warranty</strong> The model estimates how someone is doing from how they use an interface, and can be wrong. Don&#x27;t rely on it where an error could cause injury, damage or financial loss.</li>
+                <li><strong>EU AI Act</strong> Whether its rules on emotion recognition cover pointer and typing patterns isn&#x27;t settled. If they do, the people using your product must be told it&#x27;s running, so say so in your privacy notice, for example: &ldquo;This page adapts to how you use it, on your device.&rdquo; This isn&#x27;t legal advice.</li>
                 <li><strong>Versions</strong> <code>MoodRecognition.json</code> v0.4 is a beta; check it on the screens you ship. The model and the React kit 0.5 are both under the Model License.</li>
               </ul>
               <p>This is a summary. The <a href="https://github.com/Jakubantalik/Libraries.dev/blob/main/LICENSE-MODEL.md">full Model License</a> is what applies; plans are on <a href="/pro.html">Pricing</a>.</p>

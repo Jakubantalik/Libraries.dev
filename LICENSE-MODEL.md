@@ -1,6 +1,6 @@
 # Libraries.dev Model License
 
-Version 1.7 · Effective 28 November 2026
+Version 1.8 · Effective 3 December 2026
 
 Copyright (c) 2026 Jakub Antalik. All rights reserved except as granted below.
 
@@ -116,7 +116,20 @@ not:
    part of a product, that is aimed at or used by people in the European Union
    as employees at work, as job candidates in a hiring process, or as pupils or
    students in education or training (for example a workplace tool, a
-   recruiting product or a learning platform).
+   recruiting product or a learning platform);
+7. use Mood recognition (`MoodRecognition.json` or its Kit), or its readings,
+   to identify or authenticate a person; to store or send its readings together
+   with information that identifies the person, except as totals that identify
+   no one; to monitor, evaluate or score how anyone performs or behaves at work
+   or in education, in any country; to assess a person's honesty, deception or
+   fraud risk; or to make or support a decision with legal or similarly
+   significant effects on a person, such as access to a service, eligibility, a
+   price or an offer.
+
+Mood recognition is intended only to adapt an interface, while it is in use,
+to how someone is using it: for example to show a hint, bring forward what
+unlocks a step, or offer a way out. Its readings describe the last few seconds
+of use, not the person.
 
 The model file format is documented publicly so you can inspect what you ship.
 Reading the format does not grant any right beyond this license.
@@ -182,6 +195,8 @@ term for the Models. Version 1.6 defines Monthly Users and limits Pro and Pro
 Lifetime to products with up to 10,000 of them and Business to products with up
 to 50,000, except for the plans listed in section 3; it changes no other term.
 Version 1.7 adds condition 6 of section 4, which applies to Mood recognition
-only, and changes no other term.
+only, and changes no other term. Version 1.8 adds condition 7 of section 4 and
+the intended purpose of Mood recognition after it, which apply to Mood
+recognition only, and changes no other term.
 
 Questions or Enterprise licensing: hello@libraries.dev
