@@ -10,6 +10,10 @@
     <!-- The library's page on libraries.dev is the one search engines should
          keep; this page only says where it went. -->
     <link rel="canonical" href="https://libraries.dev/beam" />
+    <!-- The redirect itself: a 301 where the host can send one (_redirects on
+         Cloudflare Pages), an instant refresh where it cannot (GitHub Pages),
+         which search engines treat as permanent. -->
+    <meta http-equiv="refresh" content="0; url=https://libraries.dev/beam" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
 
     <meta property="og:type" content="website" />
