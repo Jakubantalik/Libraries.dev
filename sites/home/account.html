@@ -5165,7 +5165,14 @@
           el("acc-plan-price").textContent = s.pro ? (yearly ? "$90" : "$9") : "—";
           el("acc-plan-per").textContent = s.pro ? (yearly ? "/yr" : "/mo") : "";
           var renew = "";
-          if (sub && sub.current_period_end) {
+          var subLive = sub && (sub.status === "active" || sub.status === "trialing" || sub.status === "past_due");
+          if (sub && sub.current_period_end && !subLive) {
+            // A cancelled subscription never renews, whatever its period end
+            // says. Access can still run to the end of a period that was paid.
+            renew = s.pro
+              ? "Your plan ends on " + fmtDate(sub.current_period_end) + " and won't renew."
+              : "Your subscription has ended" + (sub.current_period_end <= Date.now() ? " on " + fmtDate(sub.current_period_end) : "") + ".";
+          } else if (sub && sub.current_period_end) {
             renew = (sub.cancel_at_period_end
               ? "Your subscription ends on "
               : "Your subscription will auto renew on ") + fmtDate(sub.current_period_end) + ".";
