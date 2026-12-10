@@ -72,6 +72,7 @@ export const DistortionWave = forwardRef<DistortionWaveHandle, DistortionWavePro
     focus,
     waveStyle,
     palette,
+    appearance,
     scale,
     cornerRadius,
     scrub,
@@ -106,7 +107,7 @@ export const DistortionWave = forwardRef<DistortionWaveHandle, DistortionWavePro
     const c = controller.current;
     if (!c) return;
     c.setRevealedLayer(second.current);
-    c.update({ revealed, type, source, focus, waveStyle, palette, scale, cornerRadius, scrub, capture, live, prewarm, resolution, reducedMotion, onFinish });
+    c.update({ revealed, type, source, focus, waveStyle, palette, appearance, scale, cornerRadius, scrub, capture, live, prewarm, resolution, reducedMotion, onFinish });
   });
 
   useImperativeHandle(

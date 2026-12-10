@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// One tiny white dot. Like everything else in the wave, where it is follows from
-/// the front alone, so it scrubs and reverses with the rest.
+/// One tiny dot, white, or near-black on a light surface. Like everything else
+/// in the wave, where it is follows from the front alone, so it scrubs and
+/// reverses with the rest.
 ///
 /// During the anticipation it makes short hops toward the source: each starts
 /// somewhere above it, flies a little way in, faster and faster, and fades out
@@ -169,16 +170,22 @@ struct WaveParticle {
     }
 }
 
-/// All the dots, drawn over the wave's colour: flat white, nothing around them.
+/// All the dots, drawn over the wave's colour: flat white, nothing around them,
+/// or near-black on a light surface.
 struct WaveParticles: View {
     let front: WaveFront
     let source: CGRect
     let style: DistortionWaveStyle
+    let light: Bool
     let on: Bool
+
+    /// The dots' colour on a light surface, as the hairline leans to there.
+    private static let ink = Color(.sRGB, white: 0.05)
 
     var body: some View {
         Canvas { context, _ in
             guard on else { return }
+            let color = light ? Self.ink : .white
             for index in 0..<style.particleCount {
                 let particle = WaveParticle(index: index, style: style)
                 let opacity = particle.opacity(on: front)
@@ -188,7 +195,7 @@ struct WaveParticles: View {
                 context.opacity = opacity
                 context.fill(
                     Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)),
-                    with: .color(.white)
+                    with: .color(color)
                 )
             }
         }

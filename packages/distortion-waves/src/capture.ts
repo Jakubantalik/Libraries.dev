@@ -834,6 +834,44 @@ function clear(color: string): boolean {
   return !color || color === "transparent" || /(?:,|\/)\s*0(?:\.0+)?%?\s*\)$/.test(color);
 }
 
+let probe: CanvasRenderingContext2D | null | undefined;
+/** A CSS colour as sRGB 0–255 and its alpha 0–1, whatever notation the
+    browser computed it in (rgb(), color(), oklch()…). */
+function rgbaOf(color: string): [number, number, number, number] | null {
+  const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)$/.exec(color);
+  if (m) return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : m[5] ? +m[4] / 100 : +m[4]];
+  if (probe === undefined) probe = typeof document !== "undefined" ? document.createElement("canvas").getContext("2d", { willReadFrequently: true }) : null;
+  if (!probe) return null;
+  probe.clearRect(0, 0, 1, 1);
+  probe.fillStyle = "#000";
+  probe.fillStyle = color;
+  probe.fillRect(0, 0, 1, 1);
+  const d = probe.getImageData(0, 0, 1, 1).data;
+  return [d[0], d[1], d[2], d[3] / 255];
+}
+
+/** Whether an element sits on a light surface: the first background colour
+    set on its content layer, itself or an ancestor, by its luminance; with
+    none set, the page's colour scheme. */
+export function onLightSurface(el: Element): boolean {
+  if (typeof getComputedStyle !== "function") return false;
+  const content = el.querySelector(':scope > [data-dw-layer="content"]');
+  const chain: Element[] = content ? [content] : [];
+  for (let n: Element | null = el; n; n = n.parentElement) chain.push(n);
+  for (const n of chain) {
+    const c = getComputedStyle(n).backgroundColor;
+    if (clear(c)) continue;
+    const v = rgbaOf(c);
+    if (!v || v[3] < 0.5) continue;
+    const lin = (x: number) => ((x /= 255) <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4));
+    return 0.2126 * lin(v[0]) + 0.7152 * lin(v[1]) + 0.0722 * lin(v[2]) > 0.3;
+  }
+  const scheme = getComputedStyle(document.documentElement).colorScheme || "normal";
+  if (!/dark/.test(scheme)) return true;
+  if (!/light/.test(scheme)) return false;
+  return !(typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches);
+}
+
 /** The colour behind an element: its nearest ancestor's that has one. */
 export function backgroundOf(el: Element): string {
   for (let n = el.parentElement; n; n = n.parentElement) {

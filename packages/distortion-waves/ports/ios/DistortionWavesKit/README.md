@@ -71,6 +71,65 @@ DistortionWave(isRevealed: done, source: avatarFrame, style: style) { Sheet() } 
 The vertical and horizontal waves lean toward where the source was touched:
 pass `focus:` (the touch point) and set `orientation` 0–1.
 
+### Pressure
+
+The wave can answer how hard its source was pressed: a firm press gathers
+longer and deeper before the wave leaves and sends a stronger wave; a light
+tap is quick and subtle.
+
+```swift
+@State private var pressure = DistortionWavePressure()
+
+DistortionWave(isRevealed: sent, source: button, pressure: pressure, onLaunch: { firmness in
+    // The front has left: time what follows from here.
+}) { … } revealed: { … }
+
+Button("Confirm") { sent = true }
+    .distortionWavePressure(pressure)
+```
+
+Phones stopped measuring force with the iPhone XS, so the press is read from
+how big the touch gets (a finger pressed harder flattens: `majorRadius`), how
+long it stays down, and force where the hardware has it (3D Touch, Pencil).
+Each is weighed against the person's own usual press, learnt as they use the
+app and kept between launches, so a big thumb is not a hard press and a usual
+press plays the style exactly as tuned.
+
+The anticipation starts as the finger comes down and follows the press live:
+it plays slower the harder the press turns out, up to `pressureTiming` times
+longer, and a quick light tap has it over that many times sooner. The wave's
+strength is read at the launch. Because the launch moves, time what follows
+it from `onLaunch`, which also says how hard the press was, 0–1.
+`pressure.lastPress` has the last press for a readout.
+
+### Light and dark
+
+The wave is drawn for the surface it runs on. With the default
+`appearance: .automatic` it follows the environment's colour scheme, read
+each time a wave leaves from rest. A screen that stays dark in light mode (or
+light in dark mode) wants `appearance: .dark` (or `.light`). On a light
+surface:
+
+- the colour is 40% fainter: `strength`, `rimStrength`, `hairlineOpacity`
+  and `gatherGlow` at 0.6 of their values
+- the lens's `blur` is 0.35 of its value and its trail behind the front,
+  `blurBehind`, half as long, since blurred dark text on white turns to a
+  grey fog
+- the palettes are their light versions, the same hues without their pale
+  tints (`.lightColorful`, `.lightGreen`, `.lightOcean`, `.lightSunset`,
+  `.lightMono`, `.lightSingle(color)`; a palette of your own stays as it is),
+  and mono has no hairline
+- the hairline and the dots are near-black instead of white, and there is no
+  near-white core behind the front
+
+```swift
+DistortionWave(isRevealed: sent, source: button, style: .vertical, appearance: .light) { … } revealed: { … }
+```
+
+This goes over everything else, the press included, so one style works on
+both surfaces: give the wave the style as tuned. `style.light()` and
+`palette.light()` give what a light surface plays.
+
 ## Options
 
 `DistortionWaveStyle`, grouped as in the Studio:
@@ -85,11 +144,18 @@ pass `focus:` (the touch point) and set `orientation` 0–1.
   `blurAhead`, `blurBehind`, `lead`, `tail`, `strength`.
 - **Dots** — `particleCount`, `particleSize`, `particleReach`,
   `particleFlight`, `particleGap`, `particleLife`, `particleSpread`.
-- **Touch** — `orientation`.
+- **Touch** — `orientation`; with a `DistortionWavePressure`,
+  `pressureResponse` (0–1, 0 off), `pressureTiming`, `pressureDepth`
+  (pull, colour ring, gathering dots) and `pressureStrength` (swell, bow,
+  colour, chromatic aberration): how many times more the firmest press gets,
+  and the lightest that many times less.
 - **Colour** — `palette` (`DistortionWavePalette`: the colours along the
-  front and round the edges, plus a fringe ahead and one behind).
+  front and round the edges, plus a fringe ahead and one behind; each
+  built-in one has a light version, used on a light surface).
 
-`scrub:` holds the wave at a progress 0–1 for screenshots; `onFinish` is
+`appearance:` sets the surface the wave is drawn for (`.automatic`, `.light`,
+`.dark`: see Light and dark). `scrub:` holds the wave at a progress 0–1 for
+screenshots; `onFinish` is
 called once it has left and the edges have cleared, or once it has collapsed
 back. Reduce Motion turns it into a plain crossfade.
 

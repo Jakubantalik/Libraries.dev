@@ -11,7 +11,7 @@ Three types:
 - **Horizontal** — across the view from a tall source at the left.
 - **Center** — a ring out from an avatar or icon, round a sheet or card.
 
-For React on the web and for SwiftUI. Try it on
+For React on the web, for SwiftUI and for React Native. Try it on
 [libraries.dev/waves](https://libraries.dev/waves), and tune every option in
 the Studio.
 
@@ -77,6 +77,7 @@ Every other prop goes to the element, a `div`.
 | `focus` | `{ x, y } \| null` | the last press | The point the front leans toward, in the element's CSS pixels. |
 | `palette` | `"colorful" \| "green" \| "ocean" \| "sunset" \| "mono"`, `#RRGGBB` or a `Palette` | the type's own | The colours. |
 | `waveStyle` | `Partial<WaveStyle>` | the type's own | Any of the wave's numbers: travel, swell, blur, aberration, edge, particles. |
+| `appearance` | `"auto" \| "light" \| "dark"` | `"auto"` | The surface the wave is drawn on. `"auto"` reads the background its content sits on (else the page's colour scheme) each time a wave leaves from rest. On a light surface the colour is 40% fainter, the lens's blur lighter, the palettes deeper, mono has no edge line, and the edge line and particles are near-black. |
 | `scale` | `number \| "auto"` | `"auto"` | CSS pixels per point. `"auto"` sizes the wave to the element. |
 | `cornerRadius` | `number` | the element's border radius | The radius the edge colour follows. |
 | `scrub` | `number \| null` | | Holds the wave at this point of its run, 0 to 1, instead of playing. |
@@ -86,6 +87,17 @@ Every other prop goes to the element, a `div`.
 | `resolution` | `number` | the display's | Canvas pixels per CSS pixel. |
 | `reducedMotion` | `"system" \| "always" \| "never"` | `"system"` | When to crossfade instead. |
 | `onFinish` | `(revealed: boolean) => void` | | Called when a wave ends. |
+
+### Light and dark
+
+The wave is drawn for the surface it runs on. With the default `appearance="auto"` it reads the background of its content (the content layer's, the element's, else its nearest ancestor's; with none set, the page's colour scheme) when a wave leaves from rest, so a theme switch is picked up by the next wave. On a light surface:
+
+- the colour is 40% fainter: `strength`, `rimStrength`, `hairlineOpacity` and `gatherGlow` at 0.6 of their values
+- the lens's blur is 0.35 of its value and its trail behind the front half as long, since blurred dark text on white turns to a grey fog
+- the palettes are their light versions (`LIGHT_PALETTES`: the same hues without their pale tints), and mono has no edge line
+- the edge line and the particles are near-black instead of white, and there is no near-white core behind the front
+
+The multipliers are applied over your `waveStyle`, so one style works on both surfaces. Set `appearance="light"` or `"dark"` to fix it. Drawing the wave yourself, use `lightStyle(style)` and the renderer's `light` frame option.
 
 ### Handle
 
@@ -133,6 +145,11 @@ exported too, for drawing the wave over something else.
 ## SwiftUI
 
 iOS 17 and later: [`ports/ios/DistortionWavesKit`](ports/ios/DistortionWavesKit).
+
+## React Native
+
+React Native Skia and Reanimated, with an Expo example app:
+[`ports/react-native`](ports/react-native).
 
 ## Licence
 

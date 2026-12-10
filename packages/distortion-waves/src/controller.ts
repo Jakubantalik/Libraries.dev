@@ -21,6 +21,8 @@ import {
   defaultStyle,
   duration,
   hexToRgb,
+  lightSinglePalette,
+  lightStyle,
   makeParticles,
   newFront,
   PALETTES,
@@ -40,7 +42,7 @@ import {
   type WaveType,
 } from "./model";
 import { WaveRenderer, type DotBuffer, type ScreenSlot } from "./renderer";
-import { backgroundOf, forgetFonts, snapshot, type CaptureFunction } from "./capture";
+import { backgroundOf, forgetFonts, onLightSurface, snapshot, type CaptureFunction } from "./capture";
 
 /** Where the wave starts: an element, a ref to one, or a rectangle in the
     wave element's own CSS pixels (from its padding box's corner). */
@@ -71,6 +73,13 @@ export interface WaveOptions {
   waveStyle?: WaveStyleInput;
   /** The colours. Default: the type's own. */
   palette?: PaletteLike;
+  /** The surface the wave is drawn on. "auto" (default) reads it from the
+      background the element's content sits on (its content layer's, its own,
+      else its nearest ancestor's), and with none set, from the page's colour
+      scheme; it is read again each time a wave leaves from rest. On a light
+      surface the colour is 40% fainter, the lens's blur lighter, the palettes
+      deeper and the edge line and particles near-black (see `lightStyle`). */
+  appearance?: "auto" | "light" | "dark";
   /** CSS pixels per point. "auto" (default) sizes the wave to the element;
       1 keeps every length as written. */
   scale?: number | "auto";
@@ -186,15 +195,16 @@ const idle = (fn: () => void) => {
 /* A palette keeps its identity between renders: the renderer reads its
    colours again only when the object changes. */
 const HEX_PALETTES = new Map<string, Palette>();
-function paletteOf(given: PaletteLike | undefined, fallback: Palette): Palette {
+function paletteOf(given: PaletteLike | undefined, fallback: Palette, light = false): Palette {
   if (!given) return fallback;
   if (typeof given !== "string") return given;
   if (given in PALETTES) return PALETTES[given as PaletteName];
   if (!/^#?[0-9a-f]{6}$/i.test(given)) return fallback;
-  const key = given.replace("#", "").toLowerCase();
+  const key = given.replace("#", "").toLowerCase() + (light ? "|light" : "");
   let p = HEX_PALETTES.get(key);
   if (!p) {
-    p = singlePalette(hexToRgb(key));
+    const c = hexToRgb(key.slice(0, 6));
+    p = light ? lightSinglePalette(c) : singlePalette(c);
     HEX_PALETTES.set(key, p);
   }
   return p;
@@ -254,7 +264,9 @@ export class WaveController {
   private front = newFront();
   private probe = newFront();
   private spot: Spot = { x: 0, y: 0, a: 0 };
-  private frame = { floor: 0, gain: 0, round: true, same: true };
+  private frame = { floor: 0, gain: 0, round: true, same: true, light: false };
+  /** Drawn for a light surface (`appearance`). */
+  private light = false;
   /** Where each frame puts a live canvas over its part of the picture. */
   private patch: HTMLCanvasElement | null = null;
   /** This renderer has drawn its unseen first frame. */
@@ -333,7 +345,7 @@ export class WaveController {
     this.opts = next;
     const first = this.first;
     this.first = false;
-    if (first || prev.type !== next.type || prev.palette !== next.palette || !sameNumbers(prev.waveStyle, next.waveStyle)) this.styleDirty = true;
+    if (first || prev.type !== next.type || prev.palette !== next.palette || prev.appearance !== next.appearance || !sameNumbers(prev.waveStyle, next.waveStyle)) this.styleDirty = true;
     if (first || prev.scale !== next.scale || prev.resolution !== next.resolution || prev.cornerRadius !== next.cornerRadius) this.geomDirty = true;
 
     const prop = next.revealed;
@@ -520,6 +532,12 @@ export class WaveController {
     }
   }
 
+  /** Whether the wave is for a light surface now (`appearance`). */
+  private lightNow(): boolean {
+    const a = this.opts.appearance ?? "auto";
+    return a === "auto" ? onLightSurface(this.root) : a === "light";
+  }
+
   /** A viewport rectangle in the element's own CSS pixels. */
   private local(r: { left: number; top: number; width: number; height: number }): Rect {
     const g = this.geom!;
@@ -542,14 +560,15 @@ export class WaveController {
         if (key !== "palette" && key !== "type" && key !== "cornerRadius" && typeof v === "number" && isFinite(v)) into[key] = v;
       }
     }
-    s.palette = paletteOf(o.palette ?? input?.palette, s.palette);
+    this.light = this.lightNow();
+    s.palette = paletteOf(o.palette ?? input?.palette, s.palette, this.light);
     s.cornerRadius = g.radius / g.k;
     // Hairline and dots grow with the square root of the scale: twice the
     // card wants a firmer line, not one twice as thick.
     const thin = Math.sqrt(g.k);
     s.hairlineWidth /= thin;
     s.particleSize /= thin;
-    this.style = s;
+    this.style = this.light ? lightStyle(s) : s;
     this.total = duration(s);
     const key = `${Math.round(s.particleCount)}|${s.particleSize}|${s.particleLife}`;
     if (key !== this.particlesKey) {
@@ -680,6 +699,8 @@ export class WaveController {
       return;
     }
     this.fading = false;
+    // the surface may have changed since the last wave (a theme switch)
+    if (resting && this.lightNow() !== this.light) this.styleDirty = true;
     this.measure();
     if (resting || this.geomDirty) {
       this.aim(to);
@@ -872,6 +893,7 @@ export class WaveController {
     frame.floor = floor;
     frame.gain = gain;
     frame.same = same;
+    frame.light = this.light;
     if (open) this.patchLive();
     r.render(front, s, lumps, buf, frame);
 

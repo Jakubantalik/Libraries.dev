@@ -16,6 +16,11 @@ export {
   defaultStyle,
   duration,
   hexToRgb,
+  LIGHT,
+  LIGHT_PALETTES,
+  lightPalette,
+  lightSinglePalette,
+  lightStyle,
   LUMPS,
   makeParticles,
   newFront,
@@ -27,10 +32,10 @@ export {
   smooth,
   waveFront,
 } from "./model";
-export type { Front, Palette, PaletteName, Particle, Point, Rect, RGB, Spot, WaveStyle, WaveType } from "./model";
+export type { Appearance, Front, Palette, PaletteName, Particle, Point, Rect, RGB, Spot, WaveStyle, WaveType } from "./model";
 
 export { WaveRenderer } from "./renderer";
 export type { DotBuffer, FrameOptions, RendererOptions, ScreenSlot } from "./renderer";
 
-export { backgroundOf, snapshot } from "./capture";
+export { backgroundOf, onLightSurface, snapshot } from "./capture";
 export type { CaptureFunction, CaptureRequest, Snapshot, SnapshotOptions } from "./capture";

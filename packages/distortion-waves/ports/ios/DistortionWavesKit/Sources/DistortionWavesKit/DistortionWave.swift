@@ -1,4 +1,5 @@
 import SwiftUI
+import QuartzCore
 
 /// A colourful distortion wave that opens from a source view — the button,
 /// edge or avatar that started it — and carries one screen into another.
@@ -24,12 +25,21 @@ import SwiftUI
 /// `source` is in the transition's own coordinate space. Give both content
 /// views an opaque background, and keep them free of UIKit-backed views and
 /// materials, which SwiftUI cannot pass through a shader.
+///
+/// Give it a `DistortionWavePressure`, felt on the view that starts it, for
+/// the wave to answer how hard that was pressed: see `DistortionWavePressure`.
+///
+/// It is drawn for the surface it runs on, light or dark as the colour scheme
+/// is unless `appearance` says otherwise: see `DistortionWaveAppearance`.
 public struct DistortionWave<Content: View, Revealed: View>: View {
     private let isRevealed: Bool
     private let source: CGRect
     private let focus: CGPoint?
+    private let pressure: DistortionWavePressure?
     private let style: DistortionWaveStyle
+    private let appearance: DistortionWaveAppearance
     private let scrub: Double?
+    private let onLaunch: ((_ pressure: Double) -> Void)?
     private let onFinish: (() -> Void)?
     private let content: Content
     private let revealed: Revealed
@@ -40,15 +50,36 @@ public struct DistortionWave<Content: View, Revealed: View>: View {
     /// The touch the current wave leans with. Taken only when a wave starts from
     /// rest: changing it mid-wave would make everything on screen jump.
     @State private var heldFocus: CGPoint?
+    /// The press the current wave follows, if it was sent from rest by one.
+    @State private var heldPress: PressTimeline?
+    /// Whether the current wave is drawn for a light surface. Taken only when a
+    /// wave starts from rest, like the touch: a colour scheme changing mid-wave
+    /// would make its colour jump.
+    @State private var heldLight = false
+    @State private var launch: LaunchSignal?
     @State private var atRest = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
     /// - Parameters:
     ///   - isRevealed: flip it to send the wave out, flip it back to collapse it.
     ///   - source: the frame the wave opens from.
     ///   - focus: where the source was touched, in the transition's coordinate
     ///     space; the wave leans with it as much as the style's `orientation` says.
+    ///   - pressure: feels how hard the source was pressed (attach it to the
+    ///     source with `distortionWavePressure(_:)`). A wave sent from rest
+    ///     follows the press under way, or the last one, if it ended within 5 s
+    ///     and no wave has followed it yet: firmer gathers longer and deeper
+    ///     and sends a stronger wave, lighter is quicker and subtler, as the
+    ///     style's `pressure…` values say.
+    ///   - appearance: the surface the wave is drawn on. `.automatic` follows
+    ///     the environment's colour scheme, read each time a wave leaves from
+    ///     rest; on a light surface the wave plays `style.light()`, with the
+    ///     hairline and the dots near-black.
     ///   - scrub: holds the wave at this progress, 0–1, instead of animating it.
+    ///   - onLaunch: called as the front leaves the source, for a wave sent from
+    ///     rest, with how hard its press was, 0–1 (0.5 without one). With a
+    ///     press the moment moves with it: time what follows the launch from here.
     ///   - onFinish: called when the wave has left and the screen's edges have
     ///     cleared, or when it has collapsed back. Not called for a run that was
     ///     interrupted by flipping `isRevealed` again.
@@ -56,8 +87,11 @@ public struct DistortionWave<Content: View, Revealed: View>: View {
         isRevealed: Bool,
         source: CGRect,
         focus: CGPoint? = nil,
+        pressure: DistortionWavePressure? = nil,
         style: DistortionWaveStyle = .vertical,
+        appearance: DistortionWaveAppearance = .automatic,
         scrub: Double? = nil,
+        onLaunch: ((_ pressure: Double) -> Void)? = nil,
         onFinish: (() -> Void)? = nil,
         @ViewBuilder content: () -> Content,
         @ViewBuilder revealed: () -> Revealed
@@ -65,8 +99,11 @@ public struct DistortionWave<Content: View, Revealed: View>: View {
         self.isRevealed = isRevealed
         self.source = source
         self.focus = focus
+        self.pressure = pressure
         self.style = style
+        self.appearance = appearance
         self.scrub = scrub
+        self.onLaunch = onLaunch
         self.onFinish = onFinish
         self.content = content()
         self.revealed = revealed()
@@ -78,7 +115,9 @@ public struct DistortionWave<Content: View, Revealed: View>: View {
             progress: scrub ?? progress,
             source: source,
             focus: scrub == nil ? heldFocus : focus,
+            press: scrub == nil ? heldPress : nil,
             style: style,
+            light: scrub == nil && !atRest ? heldLight : lightNow,
             plain: reduceMotion,
             content: content,
             revealed: revealed
@@ -89,17 +128,66 @@ public struct DistortionWave<Content: View, Revealed: View>: View {
             }
         }
         .onChange(of: isRevealed) { _, nowRevealed in
-            if atRest { heldFocus = focus }
-            atRest = false
-            run += 1
-            let thisRun = run
-            withAnimation(animation(revealing: nowRevealed), completionCriteria: .logicallyComplete) {
-                progress = nowRevealed ? 1 : 0
-            } completion: {
-                if run == thisRun {
-                    atRest = true
-                    onFinish?()
-                }
+            send(revealing: nowRevealed)
+        }
+    }
+
+    /// Whether the wave is for a light surface now.
+    private var lightNow: Bool {
+        appearance.isLight(in: colorScheme)
+    }
+
+    private func send(revealing nowRevealed: Bool) {
+        let fromRest = atRest
+        if fromRest {
+            heldFocus = focus
+            heldLight = lightNow
+        }
+        atRest = false
+        run += 1
+        let thisRun = run
+        launch?.cancel()
+        launch = nil
+
+        // Any press since the last wave is this one's, going either way, so a
+        // later wave never answers a stale one.
+        let now = CACurrentMediaTime()
+        let press = pressure?.log.take(at: now, window: 5)
+        let sending = nowRevealed && fromRest
+        var timeline: PressTimeline?
+        if sending, let pressure, let press, !reduceMotion, style.pressureResponse > 0 {
+            timeline = PressTimeline(
+                run: thisRun, log: pressure.log, press: press, start: now,
+                calibration: PressCalibration.store.current,
+                anticipation: style.anticipation,
+                response: min(style.pressureResponse, 1),
+                timing: style.pressureTiming
+            )
+        }
+        // A wave turned round keeps its press, to collapse the way it opened.
+        if sending { heldPress = timeline }
+        let signal = LaunchSignal(sending ? onLaunch.map { action in { @MainActor pressure in action(pressure) } } : nil)
+        launch = signal
+
+        let curve: Animation
+        if let timeline {
+            curve = Animation(PressAnimation(timeline: timeline, total: style.duration, launch: signal))
+        } else {
+            curve = animation(revealing: nowRevealed)
+        }
+        withAnimation(curve, completionCriteria: .logicallyComplete) {
+            progress = nowRevealed ? 1 : 0
+        } completion: {
+            if run == thisRun {
+                atRest = true
+                onFinish?()
+            }
+        }
+        if sending, timeline == nil, onLaunch != nil {
+            let wait = reduceMotion ? 0 : style.anticipation
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(wait))
+                signal.fire(0.5)
             }
         }
     }
@@ -123,6 +211,7 @@ public struct DistortionWave<Content: View, Revealed: View>: View {
             source: source,
             focus: nil,
             style: style,
+            light: lightNow,
             plain: false,
             content: content,
             revealed: revealed
@@ -138,12 +227,16 @@ public struct DistortionWave<Content: View, Revealed: View>: View {
 }
 
 /// The transition at one progress. Animating `progress` re-renders it every
-/// frame, and everything on screen is derived from that one number.
+/// frame, and everything on screen is derived from that one number — and, for
+/// a wave following a press, from what had been seen of the press by then.
 private struct WaveStage<Content: View, Revealed: View>: View, Animatable {
     var progress: Double
     let source: CGRect
     let focus: CGPoint?
+    var press: PressTimeline? = nil
     let style: DistortionWaveStyle
+    /// Drawn for a light surface.
+    let light: Bool
     let plain: Bool
     let content: Content
     let revealed: Revealed
@@ -152,6 +245,25 @@ private struct WaveStage<Content: View, Revealed: View>: View, Animatable {
         get { progress }
         set { progress = newValue }
     }
+
+    var body: some View {
+        let pressed = press.map { style.pressed($0.pressure(atTime: progress * style.duration)) } ?? style
+        // The light look goes over everything else, the press included, so a
+        // press plays in the same proportions on either surface.
+        let shown = light ? pressed.light() : pressed
+        WaveFrame(progress: progress, source: source, focus: focus, style: shown, light: light, plain: plain, content: content, revealed: revealed)
+    }
+}
+
+private struct WaveFrame<Content: View, Revealed: View>: View {
+    let progress: Double
+    let source: CGRect
+    let focus: CGPoint?
+    let style: DistortionWaveStyle
+    let light: Bool
+    let plain: Bool
+    let content: Content
+    let revealed: Revealed
 
     /// The blur radius of the first blurred copy; the second has the full radius.
     private static var nearBlur: Double { 7 }
@@ -174,7 +286,7 @@ private struct WaveStage<Content: View, Revealed: View>: View, Animatable {
                 band(field: field, lumps: WaveRim.lumps(time: front.time, size: geo.size, cornerRadius: style.cornerRadius, pulse: style.rimPulse), on: live)
                 // Stays mounted, like the blurred copies: building it on the wave's
                 // first frame would cost a stall.
-                WaveParticles(front: front, source: source, style: style, on: live)
+                WaveParticles(front: front, source: source, style: style, light: light, on: live)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
@@ -248,12 +360,40 @@ private struct WaveStage<Content: View, Revealed: View>: View, Animatable {
                     .float(style.hairlineWidth),
                     .float(style.hairlineOpacity),
                     .float(style.hairlineWhite),
-                    .floatArray(lumps)
+                    .floatArray(lumps),
+                    .float(light ? 1 : 0)
                 ),
                 isEnabled: on
             )
             .opacity(on ? 1 : 0)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+    }
+}
+
+/// The surface a distortion wave is drawn on.
+///
+/// The styles are tuned for a dark one. On a light surface the wave plays its
+/// style's `light()` version: the colour 40% fainter, the lens's blur lighter,
+/// the palettes deeper and mono without its hairline; the hairline and the dots
+/// are near-black instead of white, and there is no near-white core behind the
+/// front, which on white reads as a milky ring.
+public enum DistortionWaveAppearance: String, CaseIterable, Sendable {
+    /// Light or dark as the environment's colour scheme is, read each time a
+    /// wave leaves from rest. A view that stays dark in light mode, or light in
+    /// dark mode, wants `.dark` or `.light` instead.
+    case automatic
+    /// Drawn for a light surface.
+    case light
+    /// Drawn for a dark surface: the style as tuned.
+    case dark
+
+    /// Whether the wave is drawn for a light surface in `colorScheme`.
+    func isLight(in colorScheme: ColorScheme) -> Bool {
+        switch self {
+        case .automatic: return colorScheme == .light
+        case .light: return true
+        case .dark: return false
+        }
     }
 }

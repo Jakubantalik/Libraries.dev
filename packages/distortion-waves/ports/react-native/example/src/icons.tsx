@@ -1,0 +1,23 @@
+/* The demo's icons: the SwiftUI demo's asset catalogue SVGs. */
+
+import React from "react";
+import { SvgXml } from "react-native-svg";
+
+export const SVG = {
+  chevron: `<svg width="10" height="16" viewBox="0 0 10 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 1.5L2 8L8 14.5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke="#EBEBEB"/></svg>`,
+  xmark: `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 2L7 7M7 7L12 12M7 7L12 2M7 7L2 12" stroke-width="2.2" stroke-linecap="round" stroke="#EBEBEB"/></svg>`,
+  copy: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7.5 5.5H11.5C12.6046 5.5 13.5 6.39543 13.5 7.5V11.5C13.5 12.6046 12.6046 13.5 11.5 13.5H7.5C6.39543 13.5 5.5 12.6046 5.5 11.5V7.5C5.5 6.39543 6.39543 5.5 7.5 5.5Z" stroke-width="1.5" stroke="#8F8F8F"/><path d="M10.4 3.1C10.1834 2.87389 9.91671 2.70181 9.62144 2.59759C9.32617 2.49338 9.01055 2.45995 8.7 2.5H4.5C3.96957 2.5 3.46086 2.71071 3.08579 3.08579C2.71071 3.46086 2.5 3.96957 2.5 4.5V8.7C2.49019 8.978 2.53849 9.255 2.6418 9.51328C2.74512 9.77156 2.90117 10.0054 3.1 10.2" stroke-width="1.5" stroke-linecap="round" stroke="#8F8F8F"/></svg>`,
+  disclosure: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 10C0 4.47715 4.47715 0 10 0C15.5228 0 20 4.47715 20 10C20 15.5228 15.5228 20 10 20C4.47715 20 0 15.5228 0 10Z" fill="white" fill-opacity="0.14"/><path d="M6.5 9L10 12.5L13.5 9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="#EBEBEB"/></svg>`,
+  usdc: `<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M32 64C49.6731 64 64 49.6731 64 32C64 14.3269 49.6731 0 32 0C14.3269 0 0 14.3269 0 32C0 49.6731 14.3269 64 32 64Z" fill="#2775CA"/><path d="M24 15.36C20.8456 16.8487 18.1792 19.2034 16.3119 22.1495C14.4445 25.0957 13.4531 28.5119 13.4531 32C13.4531 35.4881 14.4445 38.9043 16.3119 41.8505C18.1792 44.7966 20.8456 47.1513 24 48.64M40 15.36C43.1545 16.8487 45.8208 19.2034 47.6881 22.1495C49.5555 25.0957 50.5469 28.5119 50.5469 32C50.5469 35.4881 49.5555 38.9043 47.6881 41.8505C45.8208 44.7966 43.1545 47.1513 40 48.64" stroke-width="3.52" stroke-linecap="round" stroke="white"/><path d="M37.76 26.24C36.8 24 34.56 22.72 31.84 22.72C28.32 22.72 25.92 24.48 25.92 27.2C25.92 33.6 38.4 30.4 38.4 36.96C38.4 39.84 35.84 41.6 32 41.6M32 41.6C28.96 41.6 26.56 40.32 25.6 37.92M32 41.6V41.44M32 41.6V45.44M32 18.56V22.72" stroke-width="3.52" stroke-linecap="round" stroke="white"/></svg>`,
+  homeAvatar: `<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="url(#g)"/><defs><linearGradient id="g" x1="0" y1="20" x2="40" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#8CC46A"/><stop offset="1" stop-color="#D6C35A"/></linearGradient></defs></svg>`,
+  cash: `<svg width="28" height="20" viewBox="0 0 28 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M24 0H4C1.79086 0 0 1.79086 0 4V16C0 18.2091 1.79086 20 4 20H24C26.2091 20 28 18.2091 28 16V4C28 1.79086 26.2091 0 24 0Z" fill="#A3A3A3"/><path d="M14 14.2C16.3196 14.2 18.2 12.3196 18.2 10C18.2 7.6804 16.3196 5.8 14 5.8C11.6804 5.8 9.8 7.6804 9.8 10C9.8 12.3196 11.6804 14.2 14 14.2Z" fill="#171717"/><path d="M5.5 8H4.5C3.94772 8 3.5 8.44772 3.5 9V11C3.5 11.5523 3.94772 12 4.5 12H5.5C6.05228 12 6.5 11.5523 6.5 11V9C6.5 8.44772 6.05228 8 5.5 8Z" fill="#171717"/><path d="M23.5 8H22.5C21.9477 8 21.5 8.44772 21.5 9V11C21.5 11.5523 21.9477 12 22.5 12H23.5C24.0523 12 24.5 11.5523 24.5 11V9C24.5 8.44772 24.0523 8 23.5 8Z" fill="#171717"/></svg>`,
+  deposit: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 3.75V10M10 10V16.25M10 10H3.75M10 10H16.25" stroke-width="1.83333" stroke-linecap="round" stroke-linejoin="round" stroke="#E6E6E6"/></svg>`,
+  send: `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.5 9.16667L18.3333 1.66667L10.8333 17.5L9.16667 10.8333L2.5 9.16667Z" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="#E6E6E6"/></svg>`,
+  chevronDown: `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.5 4.5L6 8L9.5 4.5" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke="#9A9A9A"/></svg>`,
+};
+
+export type IconName = keyof typeof SVG;
+
+export function Icon({ name }: { name: IconName }) {
+  return <SvgXml xml={SVG[name]} />;
+}
