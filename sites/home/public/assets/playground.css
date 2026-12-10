@@ -1824,11 +1824,14 @@ html[data-theme="dark"] .detail-code-copy:hover { background: var(--chip-bg-hove
 /* Color swatch row */
 .pg-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
 /* A swatch is a panel-coloured disc with the colour painted on its
-   ::before; a second copy on ::after sits behind the button, 2px larger
-   all round. Selecting insets the colour by 2px and shows the copy, so
-   the chosen one reads as a 2px ring, a 2px panel-coloured gap and a dot
-   — all in its own colour (the marker picker in Agentation's settings), switching at once
-   like a radio — animating the swap flashed. The colour comes in through
+   ::before; a second copy on ::after is 2px larger all round, masked to a
+   2px ring. Selecting insets the colour by 2px and shows the ring, so the
+   chosen one reads as a 2px ring, a 2px panel-coloured gap and a dot — all
+   in its own colour (the marker picker in Agentation's settings), switching
+   at once like a radio — animating the swap flashed. The ring is drawn in
+   front, cut by its mask, rather than as a full disc behind the button: a
+   disc at z-index -1 vanished under the panel wherever a container between
+   them painted, leaving only the shrunken dot. The colour comes in through
    --swatch; the faint inset ring keeps pale colours visible on the panel. */
 .pg-swatch {
   position: relative;
@@ -1852,9 +1855,10 @@ html[data-theme="dark"] .detail-code-copy:hover { background: var(--chip-bg-hove
 .pg-swatch::before,
 .pg-swatch::after { box-shadow: inset 0 0 0 1px var(--pg-swatch-ring); }
 .pg-swatch::after {
-  z-index: -1;
   inset: -2px;
   opacity: 0;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.75px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.75px));
 }
 .pg-swatch[data-active="true"]::before { inset: 2px; }
 .pg-swatch[data-active="true"]::after { opacity: 1; }
