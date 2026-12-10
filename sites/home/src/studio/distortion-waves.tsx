@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import type { WaveStyleInput } from "distortion-waves";
+import { lightStyle, type WaveStyleInput } from "distortion-waves";
 import { ControlsPanel, PgTabs, PgSlider, PgSwatches, PanelSep, Snippet, num, StageBar, PgGroup } from "./controls";
 import { DistortionWavePreview } from "../distortion-waves/Preview";
 import { DistortionWaveDesktop } from "../distortion-waves/Desktop";
@@ -16,14 +16,16 @@ import {
 } from "../distortion-waves/model";
 import { PHONE, SHEET } from "../distortion-waves/scenes";
 
-/* Studio — Distortion waves workbench. The library has two ports and the
-   bar's platform chooses the stage: React is the `distortion-waves` package
-   itself on a dialog of real DOM, SwiftUI (DistortionWavesKit) is the phone,
-   which a WebGL port of the Swift shaders draws from the same timeline.
-   Every knob is a style property under its own name on both, so the code
-   tabs write exactly what was moved from the type's tuned defaults:
-   `waveStyle={{ knob: value }}` for React, `style.knob = value` for Swift.
-   Each type keeps its own values as the bench switches between them. */
+/* Studio — Distortion waves workbench. The bar's platform chooses the
+   stage: React is the `distortion-waves` package itself on a dialog of real
+   DOM; SwiftUI (DistortionWavesKit) and React Native
+   (react-native-distortion-waves) are the phone, which a WebGL port of the
+   Swift shaders draws from the same timeline, as both ports draw it frame
+   for frame alike. Every knob is a style property under its own name on all
+   three, so the code tabs write exactly what was moved from the type's tuned
+   defaults: `waveStyle={{ knob: value }}` for React and React Native,
+   `style.knob = value` for Swift. Each type keeps its own values as the
+   bench switches between them. */
 
 const TYPE_OPTIONS = [
   { value: "vertical", label: "Vertical" },
@@ -140,11 +142,30 @@ const SWATCHES = (Object.keys(PALETTES) as PaletteName[]).map((name) => {
   return { value: name, label: PALETTE_LABEL[name], swatch: `conic-gradient(${[...cs, cs[0]].join(", ")})` };
 });
 
-/** True while the bar has the stage in its phone frame (SwiftUI). */
+/** The bar's platform, as it tells every library's bench: "react", "swift"
+    or "rn". */
+function usePlatform() {
+  const [platform, setPlatform] = useState(() => {
+    try {
+      return localStorage.getItem("ldev:platform") ?? "react";
+    } catch {
+      return "react";
+    }
+  });
+  useEffect(() => {
+    const onPick = (e: Event) => setPlatform((e as CustomEvent<string>).detail);
+    window.addEventListener("ldev:platform", onPick);
+    return () => window.removeEventListener("ldev:platform", onPick);
+  }, []);
+  return platform;
+}
+
+/** True while the bar has the stage in its phone frame (SwiftUI, React Native). */
 function usePhone(stage: RefObject<HTMLDivElement>) {
   const [phone, setPhone] = useState(() => {
     try {
-      return localStorage.getItem("ldev:platform") === "swift";
+      const saved = localStorage.getItem("ldev:platform");
+      return saved === "swift" || saved === "rn";
     } catch {
       return false;
     }
@@ -177,7 +198,7 @@ const LABELS: Record<string, string> = {
   ...Object.fromEntries(KNOBS.map((k) => [k.key, k.label])),
 };
 
-export function DistortionWavesStudio({ visible = true }: { visible?: boolean; theme?: "dark" | "light" }) {
+export function DistortionWavesStudio({ visible = true, theme = "dark" }: { visible?: boolean; theme?: "dark" | "light" }) {
   const [type, setType] = useState<WaveType>("vertical");
   const [values, setValues] = useState<Values>(initialValues);
   const [colours, setColours] = useState<Record<WaveType, ColourChoice>>({ vertical: "colorful", horizontal: "colorful", center: "green" });
@@ -187,6 +208,7 @@ export function DistortionWavesStudio({ visible = true }: { visible?: boolean; t
 
   const stage = useRef<HTMLDivElement>(null);
   const phone = usePhone(stage);
+  const platform = usePlatform();
   const typeRef = useRef(type);
   typeRef.current = type;
   const v = values[type];
@@ -197,6 +219,13 @@ export function DistortionWavesStudio({ visible = true }: { visible?: boolean; t
     s.palette = paletteOf(colour);
     return s;
   }, [type, v, colour]);
+
+  /* In the Studio's light mode both stages are light: the React dialog turns
+     white and the package, reading it, draws the wave's light look by itself;
+     the phone is drawn light and given the same look through lightStyle. The
+     knobs and the code stay the type's own: the light look is applied over
+     them, as the package does. */
+  const phoneStyle = useMemo(() => (theme === "light" ? lightStyle(style) : style), [style, theme]);
 
   /* The same knobs for the React element, which takes its corners from the
      element it is on. */
@@ -227,6 +256,21 @@ export function DistortionWavesStudio({ visible = true }: { visible?: boolean; t
     "</DistortionWave>",
   ].join("\n");
 
+  /* React Native: the same props as React, on a view ref, with the sheet's
+     corners from its style. */
+  const rnUsage = [
+    'import { DistortionWave } from "react-native-distortion-waves";',
+    "",
+    "<DistortionWave",
+    ...(type === "vertical" ? [] : [`  type="${type}"`]),
+    ...(type === "center"
+      ? ["  style={{ borderRadius: 48 }}", "  revealed={done}", "  source={token}", ...tuned, "  revealedContent={<Sheet sent />}", ">", "  <Sheet tokenRef={token} />"]
+      : type === "horizontal"
+        ? ["  style={StyleSheet.absoluteFill}", "  revealed={sent}", "  source={edge}", ...tuned, "  revealedContent={<Receipt />}", "  overlay={<Pressable ref={edge} onPressIn={() => setSent(true)} />}", ">", "  <Review />"]
+        : ["  style={StyleSheet.absoluteFill}", "  revealed={sent}", "  source={button}", ...tuned, "  revealedContent={<Receipt />}", "  overlay={<Pressable ref={button} onPressIn={() => setSent(true)}><Text>Confirm</Text></Pressable>}", ">", "  <Review />"]),
+    "</DistortionWave>",
+  ].join("\n");
+
   const lines = moved.map((k) => `style.${k.key} = ${written(k)}`);
   if (colour !== defaultColour(type)) {
     lines.push(isPreset(colour) ? `style.palette = .${colour}` : `style.palette = .single(DistortionWaveColor(hex: 0x${colour.replace("#", "").toUpperCase()}))`);
@@ -253,6 +297,14 @@ export function DistortionWavesStudio({ visible = true }: { visible?: boolean; t
       install: `// Package.swift, or Xcode: File › Add Package Dependencies… › paste the URL (Branch: main)\n.package(url: "https://github.com/Jakubantalik/Libraries.dev", branch: "main")\n// …and in your target's dependencies:\n.product(name: "DistortionWavesKit", package: "Libraries.dev")`,
       note: "Build through Xcode: the wave is three Metal shaders, compiled by Xcode's build system. Give both sides an opaque background.",
       usage: swiftUsage,
+    },
+    {
+      id: "rn",
+      label: "React Native",
+      installTitle: "Install React Native Skia, Reanimated and Worklets",
+      install: "npx expo install @shopify/react-native-skia react-native-reanimated react-native-worklets",
+      note: "react-native-distortion-waves is not on npm yet: add its src to your app from this repo, at packages/distortion-waves/ports/react-native. It runs in Expo Go, on the New Architecture. Give both views an opaque background.",
+      usage: rnUsage,
     },
   ];
 
@@ -290,9 +342,9 @@ export function DistortionWavesStudio({ visible = true }: { visible?: boolean; t
       <div className="pg-stage" ref={stage}>
         {visible &&
           (phone ? (
-            <DistortionWavePreview style={style} playing={!paused} processing={processing} resetAfter={resetAfter} />
+            <DistortionWavePreview style={phoneStyle} theme={theme} playing={!paused} processing={processing} resetAfter={resetAfter} />
           ) : (
-            <DistortionWaveDesktop type={type} waveStyle={waveStyle} palette={colour} playing={!paused} processing={processing} resetAfter={resetAfter} />
+            <DistortionWaveDesktop type={type} waveStyle={waveStyle} palette={colour} theme={theme} playing={!paused} processing={processing} resetAfter={resetAfter} />
           ))}
         <button type="button" className="btn-animate pg-play" onClick={() => setPaused((p) => !p)} aria-pressed={!paused}>
           {paused ? "Play" : "Pause"}
@@ -345,7 +397,7 @@ export function DistortionWavesStudio({ visible = true }: { visible?: boolean; t
         </PgGroup>
       </ControlsPanel>
 
-      <Snippet code={phone ? swiftUsage : reactUsage} />
+      <Snippet code={phone ? (platform === "rn" ? rnUsage : swiftUsage) : reactUsage} />
     </div>
   );
 }

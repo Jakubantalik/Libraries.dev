@@ -43,6 +43,13 @@
   transition: background 0.2s ease-out;
 }
 .dw-edge.is-lit::after { background: rgba(255, 255, 255, 0.7); }
+/* On a light phone or dialog (theme="light"): a dark button, a dark handle. */
+.dw-phone--light .dw-button,
+.dw-desk--light .dw-button { background: #141414; color: #fff; }
+.dw-phone--light .dw-edge::after,
+.dw-desk--light .dw-edge::after { background: rgba(0, 0, 0, 0.22); }
+.dw-phone--light .dw-edge.is-lit::after,
+.dw-desk--light .dw-edge.is-lit::after { background: rgba(0, 0, 0, 0.6); }
 
 /* The phone: no bezel. The stage's CSS phone (body and island on its
    pseudo-elements) is turned off here, and the screen itself is the phone,

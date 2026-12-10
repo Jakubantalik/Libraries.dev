@@ -27,6 +27,9 @@ export interface DesktopProps {
   waveStyle?: WaveStyleInput;
   /** The wave's colours. Default: the type's own. */
   palette?: PaletteLike;
+  /** The dialog's colours. On "light" it is white, and the wave, reading
+      that, draws for a light surface by itself. Default "dark". */
+  theme?: "dark" | "light";
 }
 
 const TRANSFER_ROWS: Row[] = [
@@ -50,7 +53,8 @@ export function DistortionWaveDesktop(props: DesktopProps) {
   return <Scene key={props.type} {...props} />;
 }
 
-function Scene({ type, playing, resetAfter = 2, processing = 1.2, waveStyle, palette }: DesktopProps) {
+function Scene({ type, playing, resetAfter = 2, processing = 1.2, waveStyle, palette, theme = "dark" }: DesktopProps) {
+  const light = theme === "light";
   const center = type === "center";
   const sideways = type === "horizontal";
   const [sent, setSent] = useState(false);
@@ -179,8 +183,8 @@ function Scene({ type, playing, resetAfter = 2, processing = 1.2, waveStyle, pal
       {/* The beam on the light button and its glow on the dark card, as on
           the phone, while the wave is out. The press scales this wrapper, so
           the beam stays on the button's edge. */}
-      <BorderBeam size="pulse-outside" colorVariant="colorful" theme="dark" active={lit} borderRadius={29} style={{ width: "100%", height: "100%" }}>
-        <BorderBeam size="md" colorVariant="colorful" theme="light" duration={1.6} active={lit} borderRadius={29} style={{ width: "100%", height: "100%" }}>
+      <BorderBeam size="pulse-outside" colorVariant="colorful" theme={light ? "light" : "dark"} active={lit} borderRadius={29} style={{ width: "100%", height: "100%" }}>
+        <BorderBeam size="md" colorVariant="colorful" theme={light ? "dark" : "light"} duration={1.6} active={lit} borderRadius={29} style={{ width: "100%", height: "100%" }}>
           <button ref={button} type="button" className="dw-button" onClick={press}>
             <span key={`${title}${title === "Confirm" ? resets : ""}`} className={`dw-button-title${title === "Done" ? " is-swapped" : ""}`}>
               {title}
@@ -198,7 +202,7 @@ function Scene({ type, playing, resetAfter = 2, processing = 1.2, waveStyle, pal
   return (
     <DistortionWave
       ref={api}
-      className="dw-desk"
+      className={`dw-desk${light ? " dw-desk--light" : ""}`}
       data-type={type}
       type={type}
       revealed={sent}
@@ -315,7 +319,7 @@ function CopyIcon() {
 
 function Disclosure() {
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <svg className="dw-disclosure" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
       <circle cx="10" cy="10" r="10" fill="#FFFFFF" fillOpacity="0.14" />
       <path d="M6.5 9L10 12.5L13.5 9" stroke="#EBEBEB" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>

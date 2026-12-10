@@ -11,13 +11,15 @@ import { defaultStyle, duration, PALETTES, rgbToHex, type WaveType } from "./dis
 import { PHONE, SHEET } from "./distortion-waves/scenes";
 
 /* Distortion waves detail page — one React island: the playground (stage +
-   controls) and the live snippet under it. The library has two ports, and
-   the page's platform tabs (site.js) choose which one the stage shows:
+   controls) and the live snippet under it. The page's platform tabs
+   (site.js) choose which port the stage shows:
 
    - React: the `distortion-waves` package itself, on the wave components
      (./distortion-waves/Components, WaveVariant), all real DOM.
-   - SwiftUI: DistortionWavesKit, shown as a phone that a WebGL port of the
-     Swift shaders draws, from the same timeline (./distortion-waves/Preview).
+   - SwiftUI and React Native: DistortionWavesKit and
+     react-native-distortion-waves, which draw the same frames, shown as a
+     phone that a WebGL port of the Swift shaders draws, from the same
+     timeline (./distortion-waves/Preview).
 
    The page tunes nothing but the type. On React each type shows one of the
    wave components (Send money, Add credits, Toast, Document), and the
@@ -31,7 +33,7 @@ import { PHONE, SHEET } from "./distortion-waves/scenes";
    each on one of the wave components (Send money, Add credits, Toast and
    Document); the phone on the SwiftUI demo's screens. */
 type PageType = WaveType | "diagonal";
-type Port = "react" | "swift";
+type Port = "react" | "swift" | "rn";
 
 /** The diagonal type's numbers over the center ring's: no anticipation and
     no pull, in grey at half strength, as the Document's. */
@@ -137,6 +139,51 @@ DistortionWave(isRevealed: sent, source: CGRect(x: -1, y: -1, width: 2, height: 
 }`,
 };
 
+const RN_SNIPPET: Record<PageType, string> = {
+  vertical: `import { DistortionWave } from "react-native-distortion-waves";
+
+<DistortionWave
+  style={StyleSheet.absoluteFill}
+  revealed={sent}
+  source={button}
+  revealedContent={<Receipt />}
+  overlay={<Pressable ref={button} onPressIn={() => setSent(true)}><Text>Confirm</Text></Pressable>}
+>
+  <Review />
+</DistortionWave>`,
+  center: `import { DistortionWave } from "react-native-distortion-waves";
+
+<DistortionWave type="center" style={{ borderRadius: 48 }} revealed={done} source={token} revealedContent={<Sheet sent />}>
+  <Sheet tokenRef={token} />
+</DistortionWave>`,
+  horizontal: `import { DistortionWave } from "react-native-distortion-waves";
+
+<DistortionWave
+  type="horizontal"
+  style={StyleSheet.absoluteFill}
+  revealed={sent}
+  source={edge}
+  revealedContent={<Receipt />}
+  overlay={<Pressable ref={edge} onPressIn={() => setSent(true)} />}
+>
+  <Review />
+</DistortionWave>`,
+  diagonal: `import { DistortionWave } from "react-native-distortion-waves";
+
+// A ring from the screen's top left corner, with no anticipation.
+<DistortionWave
+  type="center"
+  palette="mono"
+  source={{ x: -1, y: -1, w: 2, h: 2 }}
+  waveStyle={{ anticipation: 0, pull: 0, inhale: 0 }}
+  style={StyleSheet.absoluteFill}
+  revealed={sent}
+  revealedContent={<Receipt />}
+>
+  <Review />
+</DistortionWave>`,
+};
+
 /* The lean toward the press: Pro opens it, everyone else sees it locked. */
 type Lean = "off" | "on";
 
@@ -155,7 +202,25 @@ function startsOnPhone(): boolean {
   return platform !== "react";
 }
 
-/** True while site.js has the stage in its phone frame (SwiftUI). */
+/** The port site.js shows: the head tab it has active. */
+function usePort(): Port {
+  const read = (): Port => {
+    const id = document.querySelector<HTMLElement>("[data-head-platform][data-active]")?.dataset.headPlatform;
+    return id === "swift" || id === "rn" ? id : "react";
+  };
+  const [port, setPort] = useState<Port>(read);
+  useEffect(() => {
+    const bar = document.querySelector("[data-head-platforms]");
+    if (!bar) return;
+    setPort(read());
+    const watch = new MutationObserver(() => setPort(read()));
+    watch.observe(bar, { attributes: true, subtree: true, attributeFilter: ["data-active"] });
+    return () => watch.disconnect();
+  }, []);
+  return port;
+}
+
+/** True while site.js has the stage in its phone frame (SwiftUI, React Native). */
 function usePhone(stage: RefObject<HTMLDivElement>) {
   const [phone, setPhone] = useState(startsOnPhone);
   useEffect(() => {
@@ -175,6 +240,7 @@ function Playground() {
   const [paused, setPaused] = useState(true);
   const stage = useRef<HTMLDivElement>(null);
   const phone = usePhone(stage);
+  const port = usePort();
   const entitled = useEntitled();
   // A Pro type picked before signing out goes back to vertical.
   const open = entitled || chosenType === "vertical" || chosenType === "center";
@@ -250,7 +316,7 @@ function Playground() {
         </div>
       </div>
 
-      <CodeBlock code={phone ? SWIFT_SNIPPET[type] : REACT_SNIPPET[type]} label="Copy playground code" className="pg-snippet" />
+      <CodeBlock code={phone ? (port === "rn" ? RN_SNIPPET[type] : SWIFT_SNIPPET[type]) : REACT_SNIPPET[type]} label="Copy playground code" className="pg-snippet" />
     </>
   );
 }

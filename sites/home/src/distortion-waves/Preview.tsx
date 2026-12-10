@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { BorderBeam } from "border-beam";
 import { duration, makeParticles, particleAt, rimLumps, waveFront, type Point, type Rect, type WaveStyle } from "./model";
 import { WaveRenderer, type DotBuffer } from "./renderer";
-import { drawSheet, drawTransfer, LAYOUT, PHONE, sceneImagesReady, screenCanvas, SHEET } from "./scenes";
+import { drawSheet, drawTransfer, LAYOUT, PHONE, sceneImagesReady, screenCanvas, setSceneTheme, SHEET, type SceneTheme } from "./scenes";
 import "./preview.css";
 
 /* Distortion waves — the live preview: the SwiftUI demo's prototypes on the
@@ -33,6 +33,11 @@ export interface PreviewProps {
   /** A center style's ring from the screen's top left corner, over the
       transfer review, instead of from the sheet's token. */
   diagonal?: boolean;
+  /** The phone's colours. "light" draws the screens light and the wave for a
+      light surface (its edge line and particles near-black, no white core);
+      give it a style through the package's `lightStyle` for the rest of the
+      light look. Default "dark". */
+  theme?: SceneTheme;
 }
 
 /** Just outside the screen's top left corner. */
@@ -66,7 +71,7 @@ function zoomOf(el: HTMLElement | null) {
   return Number.isFinite(z) && z > 0 ? z : 1;
 }
 
-export function DistortionWavePreview({ style, playing, resetAfter = 2, processing = 1.2, diagonal = false }: PreviewProps) {
+export function DistortionWavePreview({ style, playing, resetAfter = 2, processing = 1.2, diagonal = false, theme = "dark" }: PreviewProps) {
   const type = style.type;
   // The sheet, for the center type; the diagonal ring goes over the review.
   const center = type === "center" && !diagonal;
@@ -77,6 +82,11 @@ export function DistortionWavePreview({ style, playing, resetAfter = 2, processi
   const rendererRef = useRef<WaveRenderer | null>(null);
   const styleRef = useRef(style);
   styleRef.current = style;
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
+  const light = theme === "light";
+  /** The renderer's frame options: the wave drawn for the phone's surface. */
+  const surface = () => ({ light: themeRef.current === "light" });
   const playingRef = useRef(playing);
   playingRef.current = playing;
   const optsRef = useRef({ resetAfter, processing });
@@ -158,6 +168,7 @@ export function DistortionWavePreview({ style, playing, resetAfter = 2, processi
     if (!r || !scr) return;
     const tl = timeline(styleRef.current, optsRef.current.processing, diagonalRef.current);
     const since = (at: number) => (elapsed !== null && elapsed >= at ? elapsed - at : null);
+    setSceneTheme(themeRef.current);
     if (center) {
       drawSheet(scr.ctx, { tap: elapsed, text: since(tl.text), badge: since(tl.morph), clock: elapsed ?? 0 });
     } else {
@@ -185,7 +196,7 @@ export function DistortionWavePreview({ style, playing, resetAfter = 2, processi
     const wp = (elapsed - tl.waveStart) / total;
     const lumps = rimLumps(Math.max(wp, 0) * total, area.w, area.h, s.cornerRadius, s.rimPulse);
     if (wp <= 0 || wp >= 1) {
-      r.render(null, s, lumps, null);
+      r.render(null, s, lumps, null, surface());
       return;
     }
     const src = sourceRef.current;
@@ -203,7 +214,7 @@ export function DistortionWavePreview({ style, playing, resetAfter = 2, processi
       }
     }
     buf.count = n;
-    r.render(front, s, lumps, buf);
+    r.render(front, s, lumps, buf, surface());
   };
 
   const clearTimers = () => {
@@ -227,7 +238,7 @@ export function DistortionWavePreview({ style, playing, resetAfter = 2, processi
     setResets((n) => n + 1);
     paintScreen(null);
     const s = styleRef.current;
-    rendererRef.current?.render(null, s, rimLumps(0, area.w, area.h, s.cornerRadius, 0), null);
+    rendererRef.current?.render(null, s, rimLumps(0, area.w, area.h, s.cornerRadius, 0), null, surface());
     if (playingRef.current) later(0.9, () => send(null));
   };
 
@@ -287,15 +298,21 @@ export function DistortionWavePreview({ style, playing, resetAfter = 2, processi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing]);
 
+  /* A theme change mid-run: the screen is drawn again in its colours on the
+     next frame, even once it has stopped moving. */
+  useEffect(() => {
+    run.current.drawnUntil = -1;
+  }, [theme]);
+
   /* At rest, a style change shows at once (the blur, the corners). */
   useEffect(() => {
     if (run.current.start === null && screenRef.current) {
       paintScreen(null);
       const s = styleRef.current;
-      rendererRef.current?.render(null, s, rimLumps(0, area.w, area.h, s.cornerRadius, 0), null);
+      rendererRef.current?.render(null, s, rimLumps(0, area.w, area.h, s.cornerRadius, 0), null, surface());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [style]);
+  }, [style, theme]);
 
   /* Maya's photo decodes after the first paint: show it on the resting
      screen as soon as it has. */
@@ -305,7 +322,7 @@ export function DistortionWavePreview({ style, playing, resetAfter = 2, processi
       if (!live || run.current.start !== null || !screenRef.current) return;
       paintScreen(null);
       const s = styleRef.current;
-      rendererRef.current?.render(null, s, rimLumps(0, area.w, area.h, s.cornerRadius, 0), null);
+      rendererRef.current?.render(null, s, rimLumps(0, area.w, area.h, s.cornerRadius, 0), null, surface());
     });
     return () => {
       live = false;
@@ -343,7 +360,7 @@ export function DistortionWavePreview({ style, playing, resetAfter = 2, processi
   };
 
   const px = (v: number) => `${v}px`;
-  const rootStyle: CSSProperties = { position: "relative", width: px(PHONE.w), height: px(PHONE.h), borderRadius: px(PHONE.radius), overflow: "hidden", background: center ? "#000" : "#0D0D0D", flex: "none" };
+  const rootStyle: CSSProperties = { position: "relative", width: px(PHONE.w), height: px(PHONE.h), borderRadius: px(PHONE.radius), overflow: "hidden", background: center ? "#000" : light ? "#FFFFFF" : "#0D0D0D", flex: "none" };
 
   if (failed) {
     return (
@@ -354,12 +371,12 @@ export function DistortionWavePreview({ style, playing, resetAfter = 2, processi
   }
 
   return (
-    <div ref={rootRef} className="dw-phone" style={rootStyle}>
+    <div ref={rootRef} className={`dw-phone${light ? " dw-phone--light" : ""}`} style={rootStyle}>
       {center && <Backdrop />}
       <div
         className="dw-area"
         style={center
-          ? { position: "absolute", left: px(SHEET.x), top: px(SHEET.y), width: px(SHEET.w), height: px(SHEET.h), borderRadius: px(SHEET.radius), overflow: "hidden", boxShadow: "inset 0 0 0 1px rgba(235,235,235,0.1)" }
+          ? { position: "absolute", left: px(SHEET.x), top: px(SHEET.y), width: px(SHEET.w), height: px(SHEET.h), borderRadius: px(SHEET.radius), overflow: "hidden", boxShadow: `inset 0 0 0 1px ${light ? "rgba(0,0,0,0.06)" : "rgba(235,235,235,0.1)"}` }
           : { position: "absolute", inset: 0 }}
       >
         <canvas ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }} />
@@ -372,10 +389,11 @@ export function DistortionWavePreview({ style, playing, resetAfter = 2, processi
       </div>
       {!center && (
         <div className="dw-button-wrap" style={{ left: px(LAYOUT.button.x), top: px(LAYOUT.button.y), width: px(LAYOUT.button.w), height: px(LAYOUT.button.h) }}>
-          {/* The beam on the light button and its glow spilling onto the dark
-              page, as the app's SendButton, while the wave is out. */}
-          <BorderBeam size="pulse-outside" colorVariant="colorful" theme="dark" active={lit} borderRadius={29} style={{ width: "100%", height: "100%" }}>
-            <BorderBeam size="md" colorVariant="colorful" theme="light" duration={1.6} active={lit} borderRadius={29} style={{ width: "100%", height: "100%" }}>
+          {/* The beam on the button and its glow spilling onto the page, as
+              the app's SendButton, while the wave is out: on a dark phone a
+              light button, on a light phone a dark one. */}
+          <BorderBeam size="pulse-outside" colorVariant="colorful" theme={light ? "light" : "dark"} active={lit} borderRadius={29} style={{ width: "100%", height: "100%" }}>
+            <BorderBeam size="md" colorVariant="colorful" theme={light ? "dark" : "light"} duration={1.6} active={lit} borderRadius={29} style={{ width: "100%", height: "100%" }}>
               <button
                 type="button"
                 className={`dw-button${gulp && type === "vertical" ? " is-gulp" : ""}`}
