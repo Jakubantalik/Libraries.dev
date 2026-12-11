@@ -79,7 +79,8 @@
   <script>
     /* ─────────────────────────────────────────────────────────────
        DEV-ONLY signed-in preview. Opt in with ?mock=1 (Pro yearly
-       owner). Variants: ?mock=monthly, ?mock=member. Without the flag
+       owner). Variants: ?mock=monthly, ?mock=member, ?mock=canceled,
+       ?mock=pastdue. Without the flag
        this does nothing, so the real signed-out gate is untouched in
        production. Installs a fetch() shim (before pro-client.js runs)
        that answers the Pro API from static data — so the whole normal
@@ -91,16 +92,17 @@
       var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
       if (!mock || !local) return;
 
-      var monthly = mock === "monthly";
+      var lapsed = mock === "canceled" || mock === "pastdue";
+      var monthly = mock === "monthly" || lapsed;
       var isMember = mock === "member";
 
       var me = {
         authenticated: true,
         email: "jakub@libraries.dev",
-        entitlements: { pro: true },
+        entitlements: { pro: !lapsed },
         subscription: {
           interval: monthly ? "month" : "year",
-          status: "active",
+          status: mock === "canceled" ? "canceled" : mock === "pastdue" ? "past_due" : "active",
           cancel_at_period_end: false,
           current_period_end: Date.now() + 1000 * 60 * 60 * 24 * 300
         }
@@ -5166,7 +5168,10 @@
           el("acc-plan-per").textContent = s.pro ? (yearly ? "/yr" : "/mo") : "";
           var renew = "";
           var subLive = sub && (sub.status === "active" || sub.status === "trialing" || sub.status === "past_due");
-          if (sub && sub.current_period_end && !subLive) {
+          if (sub && !s.pro && (sub.status === "past_due" || sub.status === "unpaid")) {
+            // Payment failing and access already off: say what fixes it.
+            renew = "Your last payment didn't go through, so Pro is paused. Update your card in Stripe and it comes back.";
+          } else if (sub && sub.current_period_end && !subLive) {
             // A cancelled subscription never renews, whatever its period end
             // says. Access can still run to the end of a period that was paid.
             renew = s.pro
