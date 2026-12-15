@@ -86,7 +86,7 @@ export function learnUsualPress(radius: number, length: number): void {
 // ─── How hard ───
 
 /** A press, as the worklets read it: times are seconds from the run's start,
-    `end` is -1 while the finger is down. Sample radii are pt, 0 where the
+    `end` is Infinity while the finger is down. Sample radii are pt, 0 where the
     screen does not say; forces 0–1, -1 where the hardware does not measure. */
 export interface PressTrack {
   down: number;
@@ -142,7 +142,7 @@ export function pressValue(track: PressTrack, cal: PressCalibration, s: number):
     radius = Math.max(radius, track.r[i]);
     force = Math.max(force, track.f[i]);
   }
-  const end = track.end >= 0 ? Math.min(s, track.end) : s;
+  const end = Math.min(s, track.end);
   return combinePress(radius, force, end - track.down, cal);
 }
 
@@ -179,7 +179,7 @@ function walk(run: PressRun, wall: number, limit: number): [number, number, numb
       force = Math.max(force, track.f[index]);
       index++;
     }
-    const end = track.end >= 0 ? Math.min(s, track.end) : s;
+    const end = Math.min(s, track.end);
     return combinePress(radius, force, end - track.down, cal);
   };
   let smoothed = read(0);
