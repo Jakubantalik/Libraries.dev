@@ -210,7 +210,7 @@ const clamp01 = (x: number) => Math.min(Math.max(x, 0), 1);
 function trackOf(rec: PressRecord, start: number): PressTrack {
   return {
     down: rec.down - start,
-    end: rec.end < 0 ? -1 : rec.end - start,
+    end: rec.end < 0 ? Infinity : rec.end - start,
     t: rec.t.map((x) => x - start),
     r: rec.r.slice(),
     f: rec.f.slice(),
