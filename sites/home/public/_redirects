@@ -13,6 +13,10 @@
 # account download from the page).
 /downloads/Magnet.mfxl  /magnetic.html  302
 
+# The Magnet Bridge app left this public repo on 21 Dec 2026; dona.ai serves it
+# (0.8, which also allows libraries.dev). Every link to the old path still works.
+/downloads/MagnetBridge.apk  https://dona.ai/downloads/MagnetBridge.apk  302
+
 # The Voice direction model became Voice position on 5 November 2026.
 /voice-direction       /voice-position  301
 /voice-direction.html  /voice-position  301
