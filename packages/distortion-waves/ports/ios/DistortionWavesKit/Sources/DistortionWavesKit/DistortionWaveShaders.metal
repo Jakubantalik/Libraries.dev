@@ -285,6 +285,8 @@ static float3 paletteAt(device const float *palette, int count, float u) {
 // after the middle has cleared, until a second, later front wipes it away.
 //
 // palette: OKLab triplets, the last two being the warm and the cool fringe.
+// light:   1 on a light surface: no near-white core behind the front, and the
+//          hairline leaning to near-black instead of white.
 [[ stitchable ]] half4 waveBand(
     float2 p, half4 color,
     device const float *f, int fc,
@@ -292,7 +294,8 @@ static float3 paletteAt(device const float *palette, int count, float u) {
     float lead, float tail, float strength,
     float rimWidth, float rimSoftness, float cornerRadius, float unevenness, float pulse,
     float hairWidth, float hairOpacity, float hairWhite,
-    device const float *lumps, int lumpCount
+    device const float *lumps, int lumpCount,
+    float light
 ) {
     float glow = f[11], rim = f[13];
     float2 size = float2(f[8], f[9]);
@@ -376,7 +379,9 @@ static float3 paletteAt(device const float *palette, int count, float u) {
     lab = mix(lab, warm, 0.5 * exp(-sq((d - 30.0) / 50.0)));
     lab = mix(lab, cool, 0.5 * exp(-sq((d + 84.0) / 72.0)));
     lab.yz *= 1.22;
-    lab = mix(lab, float3(0.99, 0.0, 0.0), 0.7 * exp(-sq((d + 8.0) / 26.0)));
+    // The near-white core just behind the front: a glow on a dark screen, a
+    // milky ring on a light one, where it is left out.
+    lab = mix(lab, float3(0.99, 0.0, 0.0), 0.7 * (1.0 - light) * exp(-sq((d + 8.0) / 26.0)));
 
     // Once around the ring: `around` jumps by a full turn, which fract() hides.
     float3 rimLab = paletteAt(palette, n, around / (2.0 * M_PI_F) + time * (0.12 + 0.25 * pulse) + inset * 0.0012);
@@ -384,10 +389,11 @@ static float3 paletteAt(device const float *palette, int count, float u) {
     lab = mix(lab, rimLab, rimA / (rimA + bandA + 1e-4));
 
     // The hairline over the glow: the edge's own colour, whitening where the
-    // pulse's light passes, as the beam's highlight does.
+    // pulse's light passes, as the beam's highlight does — on a light surface
+    // leaning to near-black instead.
     float3 rgb = oklabToSRGB(lab);
     if (hairA > 0.0) {
-        float3 hair = mix(oklabToSRGB(rimLab), float3(1.0), hairWhite * (0.5 + 0.5 * shimmer));
+        float3 hair = mix(oklabToSRGB(rimLab), mix(float3(1.0), float3(0.05), light), hairWhite * (0.5 + 0.5 * shimmer));
         rgb = (rgb * a * (1.0 - hairA) + hair * hairA) / total;
     }
 

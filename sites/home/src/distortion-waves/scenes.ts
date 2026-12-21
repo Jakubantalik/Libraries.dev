@@ -17,7 +17,7 @@
 import { bezierEase } from "./model";
 
 const FONT = 'Inter, "SF Pro Text", -apple-system, system-ui, sans-serif';
-const INK = {
+const DARK_INK = {
   page: "#0D0D0D",
   sheet: "#161616",
   faint: "#8F8F8F",
@@ -28,7 +28,39 @@ const INK = {
   divider: "rgba(235,235,235,0.1)",
   button: "#F8F8F8",
   success: "#35BA00",
+  /** The round buttons, the disclosure and the photo's rim. */
+  round: "rgba(255,255,255,0.12)",
+  roundEdge: "rgba(255,255,255,0.14)",
+  glyph: "#EBEBEB",
+  disclosure: "rgba(255,255,255,0.14)",
+  rim: "rgba(255,255,255,0.16)",
 };
+/** The same screens on a light phone: white page, near-black type, faint grey
+    rows and lines; the check, the photo and USDC stay as they are. */
+const LIGHT_INK: typeof DARK_INK = {
+  page: "#FFFFFF",
+  sheet: "#F5F5F5",
+  faint: "#8F8F8F",
+  soft: "#2A2A2A",
+  white: "#0D0D0D",
+  card: "rgba(0,0,0,0.01)",
+  hairline: "rgba(0,0,0,0.04)",
+  divider: "rgba(235,235,235,0.8)",
+  button: "#141414",
+  success: "#35BA00",
+  round: "rgba(0,0,0,0.05)",
+  roundEdge: "rgba(0,0,0,0.06)",
+  glyph: "#212121",
+  disclosure: "rgba(0,0,0,0.05)",
+  rim: "rgba(0,0,0,0.13)",
+};
+let INK = DARK_INK;
+
+export type SceneTheme = "dark" | "light";
+/** The colours the next drawings use. */
+export function setSceneTheme(theme: SceneTheme) {
+  INK = theme === "light" ? LIGHT_INK : DARK_INK;
+}
 
 /** The phone screen the preview draws, pt (the stage's phone at its 0.7 zoom). */
 export const PHONE = { w: 391.43, h: 831.43, top: 59, bottom: 34, radius: 61.43 };
@@ -153,9 +185,9 @@ function disclosure(ctx: Ctx, x: number, y: number) {
   ctx.translate(x, y);
   ctx.beginPath();
   ctx.arc(10, 10, 10, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(255,255,255,0.14)";
+  ctx.fillStyle = INK.disclosure;
   ctx.fill();
-  ctx.strokeStyle = "#EBEBEB";
+  ctx.strokeStyle = INK.glyph;
   ctx.lineWidth = 1.6;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -166,12 +198,12 @@ function disclosure(ctx: Ctx, x: number, y: number) {
 function roundButton(ctx: Ctx, x: number, y: number, glyph: "back" | "close") {
   ctx.beginPath();
   ctx.arc(x + 21, y + 21, 21, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(255,255,255,0.12)";
+  ctx.fillStyle = INK.round;
   ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,0.14)";
+  ctx.strokeStyle = INK.roundEdge;
   ctx.lineWidth = 0.75;
   ctx.stroke();
-  ctx.strokeStyle = "#EBEBEB";
+  ctx.strokeStyle = INK.glyph;
   ctx.lineWidth = 2.2;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -225,7 +257,7 @@ const MAYA: Badge = {
       // The controls' faint rim, inside the edge.
       ctx.beginPath();
       ctx.arc(cx, cy, d / 2 - 0.375, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(255,255,255,0.16)";
+      ctx.strokeStyle = INK.rim;
       ctx.lineWidth = 0.75;
       ctx.stroke();
       return;
@@ -237,7 +269,7 @@ const MAYA: Badge = {
     ctx.arc(cx, cy, d / 2, 0, Math.PI * 2);
     ctx.fillStyle = g;
     ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.16)";
+    ctx.strokeStyle = INK.rim;
     ctx.lineWidth = 0.75;
     ctx.stroke();
     text(ctx, "MC", cx, cy + 1, 26, 600, "#EEEEEE");

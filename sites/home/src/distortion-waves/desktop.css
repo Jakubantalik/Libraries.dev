@@ -108,6 +108,27 @@ html[data-theme="light"] .dw-desk { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0
 /* The handle the sideways wave leaves from: the phone's .dw-edge, at the
    card's left edge. */
 .dw-desk-edge { left: 0; top: 50%; width: 24px; height: 180px; margin-top: -90px; }
+
+/* ── The light dialog (theme="light", the Studio's light mode) ──
+   White, near-black type, faint grey rows, as the showcase's light
+   components. The wave reads the white and draws for a light surface by
+   itself (the package's appearance="auto"). */
+.dw-desk.dw-desk--light { color: #0d0d0d; box-shadow: 0 1px 16px 0 rgba(0, 0, 0, 0.05), 0 15px 52px 0 rgba(0, 0, 0, 0.04); }
+.dw-desk--light[data-type],
+.dw-desk--light .dw-transfer,
+.dw-desk--light .dw-sheet { background: #fff; }
+.dw-desk--light button:focus-visible { outline-color: rgba(0, 0, 0, 0.72); }
+.dw-desk--light .dw-round { background: rgba(0, 0, 0, 0.05); box-shadow: inset 0 0 0 0.75px rgba(0, 0, 0, 0.06); }
+.dw-desk--light .dw-round path { stroke: #212121; }
+.dw-desk--light .dw-avatar { border-color: rgba(0, 0, 0, 0.13); }
+.dw-desk--light .dw-name { color: #2a2a2a; }
+.dw-desk--light .dw-details { border-color: rgba(0, 0, 0, 0.06); background: #fafafa; }
+.dw-desk--light .dw-row { border-top-color: rgba(0, 0, 0, 0.06); }
+.dw-desk--light .dw-disclosure circle { fill: #000; fill-opacity: 0.05; }
+.dw-desk--light .dw-disclosure path { stroke: #212121; }
+.dw-desk--light .dw-check { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.1), inset 0 0 0 1px rgba(0, 0, 0, 0.05); }
+.dw-desk--light .dw-spinner circle { stroke: rgba(255, 255, 255, 0.3); }
+.dw-desk--light .dw-spinner path { stroke: #fff; }
 /* The press: the button and its beam as one, to 97% and no further. The
    beam is drawn at the size of its wrapper, so a button that shrank alone
    inside it would leave the lit ring standing off its edge. Held at the same

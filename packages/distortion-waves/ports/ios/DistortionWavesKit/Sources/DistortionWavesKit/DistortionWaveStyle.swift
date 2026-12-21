@@ -118,6 +118,22 @@ public struct DistortionWaveStyle: Sendable {
     /// type never leans.
     public var orientation = 0.5
 
+    // Pressure (with a `DistortionWavePressure` given to the wave)
+    /// How much the wave answers how hard it was pressed, 0–1: 0 plays every
+    /// wave as tuned; 1 gives the firmest press the full `pressureTiming`,
+    /// `pressureDepth` and `pressureStrength`, and the lightest their inverse.
+    /// A usual press always plays as tuned.
+    public var pressureResponse = 1.0
+    /// How many times longer the firmest press draws the anticipation out; the
+    /// lightest has it over this many times quicker.
+    public var pressureTiming = 1.8
+    /// How many times deeper the firmest press pulls through the anticipation —
+    /// pull, colour ring and gathering dots — and the lightest shallower.
+    public var pressureDepth = 1.6
+    /// How many times stronger the wave of the firmest press is — swell, bow,
+    /// colour and chromatic aberration — and that of the lightest subtler.
+    public var pressureStrength = 1.5
+
     // Particles
     /// How many dots fall into the source and fly out of it with the wave.
     public var particleCount = 64
@@ -190,6 +206,52 @@ public struct DistortionWaveStyle: Sendable {
     /// Out from an avatar or icon, round a sheet or card.
     public static let center = DistortionWaveStyle(type: .center)
 
+    /// The style as a press of `pressure` plays it, 0–1, 0.5 as tuned: deeper
+    /// and stronger when firmer, shallower and subtler when lighter. Opacities
+    /// stop at full. The anticipation's length is the wave's to stretch, as it
+    /// follows the press live.
+    func pressed(_ pressure: Double) -> DistortionWaveStyle {
+        let x = min(max((pressure - 0.5) * 2, -1), 1) * pressureResponse
+        guard x != 0 else { return self }
+        let depth = pow(max(pressureDepth, 1), x)
+        let power = pow(max(pressureStrength, 1), x)
+        var s = self
+        s.pull *= depth
+        s.inhale *= depth
+        s.gatherGlow = min(gatherGlow * depth, 2)
+        s.gatherDots = min(gatherDots * depth, 1)
+        s.amplitude *= power
+        s.swell *= power
+        s.aberration = min(aberration * power, 1)
+        s.strength = min(strength * power, 1)
+        s.rimStrength = min(rimStrength * power, 1)
+        return s
+    }
+
+    /// The style as the wave plays it on a light surface (see
+    /// `DistortionWaveAppearance`). Its colour is 40% fainter — `strength`,
+    /// `rimStrength`, `hairlineOpacity` and `gatherGlow` at 0.6 — the lens's
+    /// `blur` about a third, and its trail behind the front, `blurBehind`, half
+    /// as long, since blurred dark text on white turns to a grey fog where on a
+    /// dark screen it hardly shows. The palette is its light version
+    /// (`DistortionWavePalette.light()`), and mono has no hairline there.
+    ///
+    /// The wave applies it itself on a light surface, over the style it is
+    /// given, so a style tuned on one surface keeps its proportions on the
+    /// other: give the wave the style as tuned, not this.
+    public func light() -> DistortionWaveStyle {
+        var s = self
+        s.strength *= 0.6
+        s.rimStrength *= 0.6
+        s.hairlineOpacity *= 0.6
+        s.gatherGlow *= 0.6
+        s.blur *= 0.35
+        s.blurBehind *= 0.5
+        if palette == .mono || palette == .lightMono { s.hairlineOpacity = 0 }
+        s.palette = palette.light()
+        return s
+    }
+
     /// OKLab triplets for the band shader: the colours, then the two fringes.
     var bandPalette: [Float] {
         (palette.colors + [palette.ahead, palette.behind]).flatMap(\.oklab)
@@ -213,6 +275,9 @@ public enum DistortionWaveType: String, CaseIterable, Sendable {
 
 /// The colours of a wave: several flowing along the front and round the edges,
 /// a fringe riding ahead of the front and one trailing behind it.
+///
+/// Each built-in palette has a version for a light surface (`light()`), which
+/// the wave switches to by itself there.
 public struct DistortionWavePalette: Equatable, Sendable {
     public var colors: [DistortionWaveColor]
     /// The fringe riding ahead of the front.
@@ -293,6 +358,95 @@ public struct DistortionWavePalette: Equatable, Sendable {
             ahead: color.mixed(with: .white, 0.45),
             behind: color.mixed(with: .black, 0.3)
         )
+    }
+
+    // On a light surface: the same hues less their pale tints. On white the
+    // pale greens and blues, and the lighter fringe riding ahead of the front,
+    // read as a milky ring rather than as colour, so the fringe ahead is the
+    // palette's own mid colour.
+
+    /// `colorful` for a light surface.
+    public static let lightColorful = DistortionWavePalette(
+        colors: [
+            DistortionWaveColor(255, 186, 0), DistortionWaveColor(70, 160, 255),
+            DistortionWaveColor(180, 40, 230), DistortionWaveColor(235, 90, 150),
+            DistortionWaveColor(255, 140, 80), DistortionWaveColor(120, 110, 255),
+            DistortionWaveColor(40, 190, 220),
+        ],
+        ahead: DistortionWaveColor(235, 90, 150),
+        behind: DistortionWaveColor(70, 160, 255)
+    )
+
+    /// `green` for a light surface.
+    public static let lightGreen = DistortionWavePalette(
+        colors: [
+            DistortionWaveColor(53, 186, 0), DistortionWaveColor(40, 160, 60),
+            DistortionWaveColor(0, 196, 110), DistortionWaveColor(90, 210, 40),
+            DistortionWaveColor(0, 150, 70), DistortionWaveColor(60, 200, 120),
+            DistortionWaveColor(70, 180, 20),
+        ],
+        ahead: DistortionWaveColor(53, 186, 0),
+        behind: DistortionWaveColor(0, 150, 70)
+    )
+
+    /// `ocean` for a light surface.
+    public static let lightOcean = DistortionWavePalette(
+        colors: [
+            DistortionWaveColor(40, 120, 255), DistortionWaveColor(20, 80, 200),
+            DistortionWaveColor(60, 150, 255), DistortionWaveColor(0, 140, 220),
+            DistortionWaveColor(30, 70, 220), DistortionWaveColor(90, 130, 255),
+            DistortionWaveColor(0, 160, 230),
+        ],
+        ahead: DistortionWaveColor(60, 150, 255),
+        behind: DistortionWaveColor(30, 70, 220)
+    )
+
+    /// `sunset` for a light surface.
+    public static let lightSunset = DistortionWavePalette(
+        colors: [
+            DistortionWaveColor(255, 140, 60), DistortionWaveColor(255, 90, 120),
+            DistortionWaveColor(240, 150, 40), DistortionWaveColor(240, 70, 90),
+            DistortionWaveColor(255, 120, 80), DistortionWaveColor(220, 90, 200),
+            DistortionWaveColor(235, 100, 60),
+        ],
+        ahead: DistortionWaveColor(255, 140, 60),
+        behind: DistortionWaveColor(200, 60, 160)
+    )
+
+    /// `mono` for a light surface: mid greys, lighter ahead of the front and
+    /// deeper behind it, where the near-white of `mono` would not show.
+    public static let lightMono = DistortionWavePalette(
+        colors: [
+            DistortionWaveColor(150, 154, 162), DistortionWaveColor(120, 124, 134),
+            DistortionWaveColor(175, 178, 186), DistortionWaveColor(105, 109, 118),
+            DistortionWaveColor(140, 144, 152), DistortionWaveColor(165, 168, 176),
+            DistortionWaveColor(128, 132, 140),
+        ],
+        ahead: DistortionWaveColor(175, 178, 186),
+        behind: DistortionWaveColor(100, 104, 112)
+    )
+
+    /// `single(_:)` for a light surface: no pale tint ahead of the front.
+    public static func lightSingle(_ color: DistortionWaveColor) -> DistortionWavePalette {
+        DistortionWavePalette(
+            colors: [color, color.mixed(with: .white, 0.1), color, color.mixed(with: .black, 0.15)],
+            ahead: color,
+            behind: color.mixed(with: .black, 0.3)
+        )
+    }
+
+    /// The palette's version for a light surface: a built-in palette's own
+    /// light one — `.colorful` gives `.lightColorful`, `.single(color)` gives
+    /// `.lightSingle(color)` — and any other palette as it is.
+    public func light() -> DistortionWavePalette {
+        if self == .colorful { return .lightColorful }
+        if self == .green { return .lightGreen }
+        if self == .ocean { return .lightOcean }
+        if self == .sunset { return .lightSunset }
+        if self == .mono { return .lightMono }
+        // A single colour's palette is known by its colours alone.
+        if let first = colors.first, self == .single(first) { return .lightSingle(first) }
+        return self
     }
 }
 

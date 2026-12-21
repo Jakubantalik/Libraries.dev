@@ -1,0 +1,42 @@
+{
+  "name": "react-native-distortion-waves",
+  "version": "0.1.0",
+  "description": "A colourful distortion wave for React Native: it opens from a button, an edge or an avatar and carries one view into another, bending your views with a soft swell, progressive blur and chromatic aberration",
+  "keywords": [
+    "react-native",
+    "expo",
+    "skia",
+    "reanimated",
+    "transition",
+    "animation",
+    "wave",
+    "distortion",
+    "shader",
+    "chromatic-aberration"
+  ],
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "react-native": "src/index.ts",
+  "source": "src/index.ts",
+  "files": [
+    "src"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "typecheck": "tsc --noEmit -p example/tsconfig.check.json"
+  },
+  "peerDependencies": {
+    "@shopify/react-native-skia": ">=2.0.0",
+    "react": ">=18.0.0",
+    "react-native": ">=0.76.0",
+    "react-native-reanimated": ">=4.0.0"
+  },
+  "author": "Jakub Antalik",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jakubantalik/Libraries.dev.git",
+    "directory": "packages/distortion-waves/ports/react-native"
+  },
+  "homepage": "https://libraries.dev/waves"
+}

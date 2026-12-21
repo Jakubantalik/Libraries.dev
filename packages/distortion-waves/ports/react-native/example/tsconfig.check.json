@@ -1,0 +1,14 @@
+{
+  // Typechecks the example and the library's ../src together, resolving the
+  // library's imports from the example's node_modules. Metro does not read
+  // this file: it resolves them in metro.config.js.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "react-native-distortion-waves": ["../src/index.ts"],
+      "react-native": ["./node_modules/react-native/types_generated/index.d.ts"],
+      "*": ["./node_modules/@types/*", "./node_modules/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", "../src/**/*.ts", "../src/**/*.tsx"]
+}
