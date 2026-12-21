@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    "jsx": "preserve",
+    "types": ["vite/client"],
+    "paths": {
+      "thinking-orbs": ["../../packages/thinking-orbs/src/index.ts"],
+      "thinking-orbs/engine": ["../../packages/thinking-orbs/src/engine/index.ts"],
+      "thinking-orbs/vue": ["../../packages/thinking-orbs/src/vue/index.ts"]
+    }
+  },
+  "include": [".", "../../packages/thinking-orbs/src"],
+  "exclude": ["node_modules", "dist"]
+}

@@ -1,0 +1,568 @@
+<title>AIGC 产品形态图谱</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* ============================================================
+   Layout: 单栏研究报告，正文最宽 76ch；表格与图表可横向滚动。
+   图表色板已过 validate_palette.js（明/暗 × 分类/序数，全部 PASS）。
+   浅色下 aqua 对比度 2.82 → relief 规则：每根条带直接数值标签 + 文末数据表。
+   ============================================================ */
+:root{
+  --plane:#f7f8fa; --surface:#ffffff; --surface-2:#eef1f5;
+  --ink:#0d1117; --ink-2:#4a5262; --ink-3:#7b8494;
+  --accent:#2a78d6; --accent-ink:#1c5cab;
+  --rule:#e4e7ec; --axis:#c9cfda;
+  --s-cb:#2a78d6; --s-ab:#eb6834; --s-pb:#1baf7a;
+  --ord-1:#86b6ef; --ord-2:#5598e7; --ord-3:#256abf; --ord-4:#104281;
+  --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+  --shadow:0 1px 2px rgba(13,17,23,.05), 0 6px 20px -12px rgba(13,17,23,.18);
+  --font-sans:"IBM Plex Sans", system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --maxw:78ch;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --plane:#0f1216; --surface:#171a1e; --surface-2:#1f242b;
+    --ink:#eef0f3; --ink-2:#b9c0cb; --ink-3:#8b93a1;
+    --accent:#3987e5; --accent-ink:#86b6ef;
+    --rule:#262b32; --axis:#3a4048;
+    --s-cb:#3987e5; --s-ab:#d95926; --s-pb:#199e70;
+    --ord-1:#9ec5f4; --ord-2:#6da7ec; --ord-3:#3987e5; --ord-4:#256abf;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 20px -12px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --plane:#0f1216; --surface:#171a1e; --surface-2:#1f242b;
+  --ink:#eef0f3; --ink-2:#b9c0cb; --ink-3:#8b93a1;
+  --accent:#3987e5; --accent-ink:#86b6ef;
+  --rule:#262b32; --axis:#3a4048;
+  --s-cb:#3987e5; --s-ab:#d95926; --s-pb:#199e70;
+  --ord-1:#9ec5f4; --ord-2:#6da7ec; --ord-3:#3987e5; --ord-4:#256abf;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 20px -12px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+
+body{
+  background:var(--plane); color:var(--ink);
+  font-family:var(--font-sans); font-size:16px; line-height:1.65;
+  font-variant-numeric:tabular-nums;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0;
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:var(--maxw); margin-inline:auto; padding-block:40px 72px; display:flex; flex-direction:column; gap:44px}
+.page > *{min-width:0}
+
+h1,h2,h3{text-wrap:balance; letter-spacing:-.01em; margin:0}
+h1{font-size:clamp(27px,5vw,38px); font-weight:600; line-height:1.15}
+h2{font-size:20px; font-weight:600; line-height:1.3}
+h3{font-size:16px; font-weight:600}
+p{margin:0}
+a{color:var(--accent-ink); text-decoration:underline; text-underline-offset:2px; text-decoration-thickness:1px}
+a:hover{color:var(--accent)}
+a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:3px}
+
+.eyebrow{font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3)}
+.lede{font-size:18px; line-height:1.6; color:var(--ink-2); max-width:66ch}
+.hero{display:flex; flex-direction:column; gap:16px; padding-bottom:28px; border-bottom:1px solid var(--rule)}
+.meta{display:flex; flex-wrap:wrap; gap:8px 24px; margin:0; padding:0; list-style:none; font-size:13px; color:var(--ink-3)}
+.meta b{color:var(--ink-2); font-weight:500}
+
+section{display:flex; flex-direction:column; gap:16px}
+.sec-head{display:flex; flex-direction:column; gap:6px; padding-top:4px}
+.sec-head .eyebrow{color:var(--accent-ink)}
+
+.verdict{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px}
+.verdict li{display:grid; grid-template-columns:20px 1fr; gap:12px; align-items:start}
+.verdict .mark{width:20px; height:20px; margin-top:3px; border-radius:50%; background:var(--accent); color:#fff; font-family:var(--font-mono); font-size:11px; display:grid; place-items:center; font-weight:500}
+.verdict strong{font-weight:600}
+
+/* ---- 表格 ---- */
+.tablewrap{overflow-x:auto; border:1px solid var(--rule); border-radius:12px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; min-width:700px; font-size:13.5px}
+caption{caption-side:top; text-align:left; padding:14px 16px 0; font-size:13px; color:var(--ink-2); line-height:1.5}
+th,td{text-align:left; padding:11px 14px; border-bottom:1px solid var(--rule); vertical-align:top}
+thead th{font-size:11.5px; font-family:var(--font-mono); letter-spacing:.05em; text-transform:uppercase; color:var(--ink-3); font-weight:500; white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.form{font-weight:600; white-space:nowrap}
+td.form small{display:block; font-weight:400; font-family:var(--font-mono); font-size:11px; color:var(--ink-3)}
+td.names{color:var(--ink)}
+td.names code{font-family:var(--font-mono); font-size:12.5px}
+td.limit{color:var(--ink-2); font-size:13px}
+
+/* ---- 徽标 ---- */
+.badge{display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-2); border:1px solid var(--rule); border-radius:999px; padding:2px 9px; white-space:nowrap; background:var(--surface)}
+.badge i{width:8px; height:8px; border-radius:50%; flex:none; display:block}
+.badge.high i{background:var(--good)} .badge.mid i{background:var(--warning)} .badge.low i{background:var(--critical)}
+
+/* ---- 图表 ---- */
+figure{margin:0; background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:20px 18px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:14px}
+figcaption{font-size:13px; color:var(--ink-2); line-height:1.55}
+.chart-title{font-size:15px; font-weight:600}
+.chart-note{font-family:var(--font-mono); font-size:11px; color:var(--ink-3)}
+.axis-row{display:grid; grid-template-columns:1fr 68px; gap:12px; font-family:var(--font-mono); font-size:11px; color:var(--ink-3); padding-bottom:6px}
+.ticks{position:relative; height:16px; border-bottom:1px solid var(--axis)}
+.ticks span{position:absolute; transform:translateX(-50%); top:0}
+.ticks span:first-child{transform:translateX(0)}
+.ticks span:last-child{transform:translateX(-100%)}
+.panel{display:flex; flex-direction:column; gap:10px; padding-top:14px}
+.panel + .panel{border-top:1px solid var(--rule); margin-top:6px}
+.panel .ptitle{font-size:13.5px; font-weight:600; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+.panel .ptitle em{font-style:normal; font-family:var(--font-mono); font-size:11.5px; font-weight:400; color:var(--ink-3)}
+.rows{display:flex; flex-direction:column; gap:12px; position:relative}
+.row{display:grid; grid-template-columns:112px 1fr 60px; gap:10px; align-items:center}
+.row .label{font-size:13px; color:var(--ink-2)}
+.track{position:relative; height:14px; background:var(--surface-2); border-radius:4px}
+.fill{position:absolute; left:0; top:0; bottom:0; width:calc(var(--v) * 1%); border-radius:0 4px 4px 0}
+.fill.cb{background:var(--s-cb)} .fill.ab{background:var(--s-ab)} .fill.pb{background:var(--s-pb)}
+.value{font-family:var(--font-mono); font-size:12.5px; text-align:right; color:var(--ink); font-weight:500}
+.legend{display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12.5px; color:var(--ink-2)}
+.legend span{display:inline-flex; align-items:center; gap:7px}
+.swatch{width:14px; height:14px; border-radius:4px; flex:none}
+
+/* ---- 被推翻 ---- */
+.refuted{display:flex; flex-direction:column; gap:10px}
+.rf{background:var(--surface); border:1px solid var(--rule); border-left:3px solid var(--critical); border-radius:10px; padding:14px 16px; display:flex; flex-direction:column; gap:6px}
+.rf .top{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.rf .vote{font-family:var(--font-mono); font-size:12px; color:var(--ink-3); white-space:nowrap}
+.rf q{font-size:13.5px; color:var(--ink-2); display:block}
+.rf .fix{font-size:13px; color:var(--ink); border-top:1px dashed var(--rule); padding-top:8px; margin-top:2px}
+.rf .fix b{font-weight:600}
+
+/* ---- 平台卡 ---- */
+.plats{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px}
+.card{background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:8px}
+.card .head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.card h3{font-size:15px}
+.card > p{font-size:13.5px; color:var(--ink-2)}
+.card .why{font-size:13px; color:var(--ink); background:var(--surface-2); border-radius:6px; padding:7px 10px}
+.card .why b{font-weight:600}
+.card .num{font-family:var(--font-mono); font-size:12.5px; color:var(--ink-2); line-height:1.7}
+.card .num b{color:var(--ink); font-weight:500}
+
+/* ---- 选型框架 ---- */
+.moves{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px}
+.moves li{display:grid; grid-template-columns:28px 1fr; gap:12px}
+.moves .n{font-family:var(--font-mono); font-size:12px; color:var(--accent-ink); padding-top:2px}
+.moves b{font-weight:600; display:block}
+.moves span{font-size:13.5px; color:var(--ink-2)}
+
+.questions{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px}
+.questions li{display:flex; flex-direction:column; gap:4px}
+.questions b{font-weight:600}
+.questions span{font-size:13.5px; color:var(--ink-2)}
+
+.method{background:var(--surface); border:1px solid var(--rule); border-left:3px solid var(--good); border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:10px}
+.method p{font-size:13.5px; color:var(--ink-2)}
+.method strong{color:var(--ink)}
+
+.sources{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:20px}
+.sources h3{font-size:13px; font-family:var(--font-mono); letter-spacing:.05em; text-transform:uppercase; color:var(--ink-3); font-weight:500; margin-bottom:8px}
+.sources ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px}
+.sources li{font-size:12.5px; line-height:1.45; word-break:break-word; color:var(--ink-2)}
+.sources .tag{font-family:var(--font-mono); font-size:10.5px; color:var(--ink-3); border:1px solid var(--rule); border-radius:4px; padding:1px 5px; margin-right:6px; white-space:nowrap}
+footer{border-top:1px solid var(--rule); padding-top:20px; font-size:12.5px; color:var(--ink-3); display:flex; flex-direction:column; gap:6px}
+
+#tip{position:fixed; z-index:40; pointer-events:none; background:var(--surface); color:var(--ink); border:1px solid var(--rule); border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.45; box-shadow:var(--shadow); max-width:280px; opacity:0; transition:opacity .12s ease}
+#tip[data-on="1"]{opacity:1}
+#tip b{display:block; font-weight:600}
+#tip small{color:var(--ink-3); font-family:var(--font-mono); font-size:11px}
+@media (prefers-reduced-motion: reduce){ #tip{transition:none} }
+@media (max-width:480px){
+  .row{grid-template-columns:96px 1fr 52px; gap:8px}
+  .row .label{font-size:12px}
+}
+</style>
+
+<main class="page">
+
+  <header class="hero">
+    <p class="eyebrow">产品形态与平台图谱 · 快照 2026-12</p>
+    <h1>AIGC 产品形态图谱</h1>
+    <p class="lede">你列的画布、控制台、CLI、Agent 四个形态基本站得住，但「画布」要拆成两类，「CLI」和「Agent」正在合并成一个产品面。另外有四种形态被漏掉了。</p>
+    <ul class="meta">
+      <li><b>范围</b> AIGC 图像与视频生成的产品形态全谱系 + 平台盘点</li>
+      <li><b>验证</b> 130 条候选主张 → 25 条取得投票，21 确认、4 推翻</li>
+      <li><b>来源</b> 27 个，含官方定价页、模型卡、港交所招股书、学术论文</li>
+      <li><b>口径</b> 一手核实与二手报道分别标注</li>
+    </ul>
+  </header>
+
+  <section id="verdict">
+    <div class="sec-head">
+      <p class="eyebrow">核心结论</p>
+      <h2>五条判断</h2>
+    </div>
+    <ul class="verdict">
+      <li><span class="mark">1</span><p><strong>「画布」不是一个形态，是两个。</strong>手动连线的节点式（ComfyUI、Grasshopper）和无需拖线的卡片/自动连线式（Flora、Figma Weave、Krea Nodes）在门槛、受众、认知负荷上完全不同，混在一起评估必然误判。</p></li>
+      <li><span class="mark">2</span><p><strong>CLI 与 Agent 正在融合，不是两条平行路线。</strong>ComfyUI 官方的 comfy-cli 会主动安装「agent skills」，教 Claude Code、Codex、Cursor、Gemini CLI 使用它的命令面。CLI 成了 Agent 的手脚，Agent 成了 CLI 的入口。</p></li>
+      <li><span class="mark">3</span><p><strong>你漏了四种形态。</strong>宿主软件内嵌与插件、API/SDK 开发者控制台（正在演化成多厂商聚合网关）、本地与私有化部署、以及创作工具内嵌。聚合网关尤其值得单独当成一个产品层来看。</p></li>
+      <li><span class="mark">4</span><p><strong>形态的选择该由任务复杂度决定，而不是由团队偏好决定。</strong>一项 9 人对照实验里，卡片画布在创造力支持与可用性上最高、认知负荷最低；对话/Agent 式创造力支持最低；节点式认知负荷最高。代价是明确的。</p></li>
+      <li><span class="mark">5</span><p><strong>平台的价值不在单一模型质量。</strong>跑在前面的都不是「模型最好」，而是把形态覆盖、开放度、单位经济性、企业能力四件事组合得最顺的：聚合网关（Runway Dev、Luma）、分期领先但约束重的 Google、图像强而视频 API 缺席的 OpenAI。</p></li>
+    </ul>
+  </section>
+
+  <section id="taxonomy">
+    <div class="sec-head">
+      <p class="eyebrow">形态全谱系</p>
+      <h2>九种形态，以及它们各自的代价</h2>
+      <p>下面第一列同时给出学术标签（CB / PB / AB）与你的工程叫法，方便和外部研究对齐。「边界」一列是这个形态真正的使用代价，不是缺点清单。</p>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <caption>学术上更精确的三分法是 AB / PB / CB（Archives of Design Research 2026），它把「画布」拆成 PB 与 CB、把「对话」与「Agent」合并为 AB，且完全不包含控制台与 CLI。所以你的四类是工程实用分类，不是学术共识——这不影响它好用，但和外部研究对齐时要留个换算表。</caption>
+        <thead>
+          <tr><th>形态</th><th>交互特征</th><th>代表产品</th><th>目标用户</th><th>代价 / 边界</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="form">卡片画布<small>CB</small></td><td class="limit">内容中心的画布，自动连线，偏灵感板</td><td class="names"><code>Flora</code> · <code>GENPRESSO</code> · <code>Krea Nodes</code> · <code>Figma Weave</code> · <code>Magnific Spaces</code> · Infinite-Canvas「智能画布」</td><td class="limit">设计师、非专业创作者</td><td class="limit">创造力支持与可用性最高、认知负荷最低，但精确控制弱于节点式</td></tr>
+          <tr><td class="form">节点画布<small>PB</small></td><td class="limit">手动连线的 visual scripting，管线可复现</td><td class="names"><code>ComfyUI</code> · <code>Grasshopper</code> · <code>nodetool</code></td><td class="limit">要精确复现管线的工程师</td><td class="limit">认知负荷最高（NASA-TLX 37.35），门槛高；换来的可复现性最强</td></tr>
+          <tr><td class="form">对话 / Agent<small>AB</small></td><td class="limit">提示词驱动，多步自主执行</td><td class="names"><code>Lovart</code> ChatCanvas · <code>Luma Agents</code> · <code>Krea Agents</code></td><td class="limit">轻量探索、非专业用户</td><td class="limit">创造力支持最低（CSI 48.77）；多步自主性「存在但尚未被证明有效」</td></tr>
+          <tr><td class="form">控制台<small>工程归纳</small></td><td class="limit">表单 + 参数面板 + 配额管理</td><td class="names"><code>Runway</code> · <code>Luma</code> · <code>可灵</code> · <code>海螺</code> · <code>Vertex AI</code> · <code>OpenAI API</code></td><td class="limit">创作者、广告主、企业</td><td class="limit">当下最普遍的产品化路径；「控制台」是我们对界面的归纳词，厂商并不这么叫</td></tr>
+          <tr><td class="form">CLI / Headless<small>工程归纳</small></td><td class="limit">命令行驱动完整 workflow graph</td><td class="names"><code>comfy-cli</code> · <code>fal.ai</code> workflows · <code>nodetool</code></td><td class="limit">工程师、批处理管线</td><td class="limit">能跑完整 graph JSON 与作业管理；一次性生成仍标 beta 且走 partner credits</td></tr>
+          <tr><td class="form">API / SDK<small>被漏掉</small></td><td class="limit">开发者控制台，正在变成多厂商聚合网关</td><td class="names"><code>Runway Dev</code> · <code>Luma</code> · <code>可灵开放平台</code> · <code>fal.ai</code> · <code>Vertex AI</code></td><td class="limit">开发者与产品团队</td><td class="limit">一个 API 同时调自研与第三方模型；计费口径分裂为按秒 / 按张 / 按 token 三种</td></tr>
+          <tr><td class="form">宿主内嵌 / 插件<small>被漏掉</small></td><td class="limit">生成能力长在已有工具的画布对象上</td><td class="names"><code>Figma AI</code>（内嵌 6 个宿主产品）· Infinite-Canvas 的 PS UXP 插件 · Chrome 采集插件</td><td class="limit">已在使用宿主工具的人</td><td class="limit">不是独立 App，受宿主发布节奏约束；Figma 可一次多模型出图（各出一张、批量 2/4/6、并排对比）</td></tr>
+          <tr><td class="form">本地 / 私有化<small>被漏掉</small></td><td class="limit">跑在用户本机或自有集群，可离线</td><td class="names">Infinite-Canvas 本地网页 · <code>ComfyUI</code> self-host · <code>nodetool</code> self-hosted · 通义万相开源权重</td><td class="limit">有数据驻留要求的企业</td><td class="limit">打破「画布＝云 SaaS」的默认假设；通义万相 Wan 2.7 的 MIT 许可本轮未获独立复核</td></tr>
+          <tr><td class="form">创作工具内嵌<small>被漏掉</small></td><td class="limit">生成能力直接放进内容生产工具</td><td class="names">剪映 + 即梦 Seedance（多镜头一致性）</td><td class="limit">短视频内容创作者</td><td class="limit">中文生态特有的路径；一手定价与模型卡本轮未获复核</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="fit">
+    <div class="sec-head">
+      <p class="eyebrow">形态—任务匹配</p>
+      <h2>三种界面的实测差距</h2>
+      <p>唯一找到的量化对照来自一项 9 名专业设计师的被试内实验。样本很小，但它至少把「哪种形态更适合什么任务」从直觉变成了数字。</p>
+    </div>
+
+    <figure>
+      <div class="head" style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap"><span class="chart-title">三种界面形态的主观评测</span><span class="chart-note">量表 0–100</span></div>
+      <div class="axis-row">
+        <div class="ticks"><span>0</span><span style="left:25%">25</span><span style="left:50%">50</span><span style="left:75%">75</span><span style="left:100%">100</span></div>
+        <div></div>
+      </div>
+
+      <div class="panel">
+        <div class="ptitle">创造力支持 <em>CSI · 越高越好</em></div>
+        <div class="rows">
+          <div class="row" tabindex="0" data-tip="卡片画布 CB · 创造力支持|76.54（SD 21.09）|Workflow-Net 论文 Table 6"><span class="label">卡片画布 CB</span><div class="track"><div class="fill cb" style="--v:76.54"></div></div><span class="value">76.5</span></div>
+          <div class="row" tabindex="0" data-tip="节点画布 PB · 创造力支持|论文未报告|此项留空，不以示意值补足"><span class="label">节点画布 PB</span><div class="track"></div><span class="value" style="font-family:var(--font-sans);font-weight:400;font-size:11.5px;color:var(--ink-3)">未报告</span></div>
+          <div class="row" tabindex="0" data-tip="对话 / Agent AB · 创造力支持|48.77|三种形态中最低"><span class="label">对话 / Agent AB</span><div class="track"><div class="fill ab" style="--v:48.77"></div></div><span class="value">48.8</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ptitle">可用性 <em>SUS · 越高越好</em></div>
+        <div class="rows">
+          <div class="row" tabindex="0" data-tip="卡片画布 CB · 可用性|86.94（SD 13.85）|三种形态中最高"><span class="label">卡片画布 CB</span><div class="track"><div class="fill cb" style="--v:86.94"></div></div><span class="value">86.9</span></div>
+          <div class="row" tabindex="0" data-tip="节点画布 PB · 可用性|论文未报告|此项留空"><span class="label">节点画布 PB</span><div class="track"></div><span class="value" style="font-family:var(--font-sans);font-weight:400;font-size:11.5px;color:var(--ink-3)">未报告</span></div>
+          <div class="row" tabindex="0" data-tip="对话 / Agent AB · 可用性|论文未报告|此项留空"><span class="label">对话 / Agent AB</span><div class="track"></div><span class="value" style="font-family:var(--font-sans);font-weight:400;font-size:11.5px;color:var(--ink-3)">未报告</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ptitle">认知负荷 <em>NASA-TLX · 越低越好</em></div>
+        <div class="rows">
+          <div class="row" tabindex="0" data-tip="卡片画布 CB · 认知负荷|21.30（SD 14.89）|三种形态中最低"><span class="label">卡片画布 CB</span><div class="track"><div class="fill cb" style="--v:21.30"></div></div><span class="value">21.3</span></div>
+          <div class="row" tabindex="0" data-tip="节点画布 PB · 认知负荷|37.35|三种形态中最高"><span class="label">节点画布 PB</span><div class="track"><div class="fill pb" style="--v:37.35"></div></div><span class="value">37.4</span></div>
+          <div class="row" tabindex="0" data-tip="对话 / Agent AB · 认知负荷|论文未报告|此项留空"><span class="label">对话 / Agent AB</span><div class="track"></div><span class="value" style="font-family:var(--font-sans);font-weight:400;font-size:11.5px;color:var(--ink-3)">未报告</span></div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--s-cb)"></i>CB 卡片画布</span>
+        <span><i class="swatch" style="background:var(--s-pb)"></i>PB 节点画布</span>
+        <span><i class="swatch" style="background:var(--s-ab)"></i>AB 对话 / Agent</span>
+      </div>
+      <figcaption>只有标出数字的条形是原文数据：卡片画布 CB 在创造力支持（CSI 76.54）与可用性（SUS 86.94）上最高、认知负荷（NASA-TLX 21.30）最低；对话 / Agent AB 创造力支持最低（48.77）；节点画布 PB 认知负荷最高（37.35）。<strong>论文未报告 PB 的创造力支持与可用性、也未报告 AB 的可用性与认知负荷，这几项在图中留空，不用示意长度补足。</strong>该实验 n=9、任务为椅子与吊灯等物理对象设计、论文未报告统计显著性，外推到 AIGC 图像/视频属推断。完整数值见文末数据表。</figcaption>
+    </figure>
+
+    <div class="plats">
+      <div class="card">
+        <div class="head"><h3>该往哪边偏</h3></div>
+        <p>复杂创意构思 → 卡片画布；轻量探索、非专业用户 → 对话/Agent；要精确复现与批量 → 节点画布，并为认知负荷付出代价。</p>
+        <div class="why"><b>判断口径：</b>先定任务的复杂度与复现要求，再定形态。反过来做（先选形态再找场景）通常会把团队推进节点式的复杂度里。</div>
+      </div>
+      <div class="card">
+        <div class="head"><h3>证据强度提醒</h3><span class="badge mid"><i></i>中</span></div>
+        <p>这张图是整份报告里证据最弱的一节：9 人、物理对象任务、无显著性检验。它的价值是给出方向，不足以支撑产品决策的唯一依据。</p>
+        <div class="why"><b>可自行验证：</b>用你们自己的 3–5 个真实任务做一次被试内对照，比引用这篇论文更可靠。</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="refuted">
+    <div class="sec-head">
+      <p class="eyebrow">被推翻的结论</p>
+      <h2>四条主张在对抗验证中被否</h2>
+      <p>这轮验证票真正投成了，于是有了可以作为「不要采用」清单的产出。下面每条都给出投票比与修正后的正确口径——其中两条是会直接影响成本估算的定价错误。</p>
+    </div>
+    <div class="refuted">
+      <div class="rf">
+        <div class="top"><strong>Veo 3.1 按「条」计费：$0.40/条（720p 与 1080p）、4K $0.60/条</strong><span class="vote">投票 0–3 · 推翻</span></div>
+        <q>「计价分母是一条生成的视频，而不是一秒钟视频」这一表述被三票一致否定。</q>
+        <div class="fix"><b>修正：</b>Veo 3.1 在开发者 API 上的口径是<strong>按秒</strong>——含音频 $0.40/秒、静音 $0.20/秒。按条估算会显著高估或低估成本，取决于视频时长。</div>
+      </div>
+      <div class="rf">
+        <div class="top"><strong>Veo 3.1 Fast：$0.10/条（720p）、$0.12（1080p）、$0.30（4K），约为标准版 25%</strong><span class="vote">投票 0–3 · 推翻</span></div>
+        <q>「更便宜的快速档约为标准版四分之一价格」这一表述被三票一致否定。</q>
+        <div class="fix"><b>修正：</b>不要把 Fast 档的省钱幅度当成既成事实来算 TCO。该档存在，但价格口径未通过验证。</div>
+      </div>
+      <div class="rf">
+        <div class="top"><strong>Veo 3.1 的能力清单（文生视频、图生视频、首尾帧、视频延长、参考图、配音、C2PA）</strong><span class="vote">投票 1–2 · 未通过</span></div>
+        <q>能力清单中至少有一项不成立，但证据不足以定位是哪一项。</q>
+        <div class="fix"><b>修正：</b>作为选型依据前必须回到模型卡逐项核对。这条是「部分存疑」，不是「全部错误」。</div>
+      </div>
+      <div class="rf">
+        <div class="top"><strong>可灵提供按月度美元花费分档的企业级方案（五档，从 &lt;2,000 到 150,000+ USD/月）</strong><span class="vote">投票 0–3 · 推翻</span></div>
+        <q>「按月度花费分成五档企业方案」的说法被三票一致否定。</q>
+        <div class="fix"><b>修正：</b>可灵的企业能力维度<strong>缺乏可用的可比证据</strong>。这也是整份报告里企业级能力最薄弱的一环——需要直接找销售确认，不能引用二手分层描述。</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="platforms">
+    <div class="sec-head">
+      <p class="eyebrow">平台盘点</p>
+      <h2>六个值得关注的方向</h2>
+      <p>每条都写清「为什么值得关注」与「约束在哪」。定价与模型版本的时效性极强，引用前请核对官网当期页面。</p>
+    </div>
+    <div class="plats">
+      <div class="card">
+        <div class="head"><h3>Runway</h3><span class="badge high"><i></i>一手定价</span></div>
+        <div class="why"><b>为什么关注：</b>把模型质量、多厂商聚合、透明的开发者经济学、企业级能力、资本实力五件事组合得最完整的一家。</div>
+        <div class="num">
+          开发者 API：<b>1 credit = $0.01</b>，<b>无订阅</b>，仅自助 PAYG 与报价制 Enterprise 两轨，<b>无免费层</b><br>
+          自研按秒：Gen-4 Turbo <b>$0.05/s</b>、Gen-4.5 <b>$0.12/s</b>、Aleph 2.0 <b>$0.28/s</b><br>
+          同一 API 转售 Kling 4.0/3.0、Veo 3.1、Seedance 2.5/2.0、WAN 3.0、Hailuo 3、MiniMax H3<br>
+          融资：2026-02 Series E <b>$315M @ $5.3B</b>（累计约 $860M）
+        </div>
+      </div>
+      <div class="card">
+        <div class="head"><h3>Google</h3><span class="badge high"><i></i>一手定价</span></div>
+        <div class="why"><b>为什么关注：</b>模型质量与分期能力领先，定价与文档最透明。<b>但约束是全清单里最重的</b>。</div>
+        <div class="num">
+          Imagen 4：<b>$0.04/张</b>（Fast $0.02、Ultra $0.06）<br>
+          Veo 3.1 三档：generate-001 与 fast 于 2025-11-17 GA；lite 于 2026-04-02 Preview；退役不早于 2027-05-04<br>
+          <b>硬约束：</b>仅美国 us-central1；仅英文提示；不支持批处理 / PAYG / deferred 档；配额 <b>50 单位/分钟</b>
+        </div>
+      </div>
+      <div class="card">
+        <div class="head"><h3>OpenAI</h3><span class="badge high"><i></i>一手定价</span></div>
+        <div class="why"><b>为什么关注：</b>图像生成强，但<b>视频公开 API 缺席</b>——如果你的产品需要视频，它现在不在选项里。</div>
+        <div class="num">
+          图像走 <b>token 计费</b>而非按张：gpt-image-2 系列输入 <b>$8.00</b> / 输出 <b>$30.00</b> 每 1M token（缓存 $2.00）<br>
+          <b>Sora 2 与 Videos API 已于 2026-09-24 关停</b>，且无一对一替代 API
+        </div>
+      </div>
+      <div class="card">
+        <div class="head"><h3>Luma</h3><span class="badge high"><i></i>一手定价</span></div>
+        <div class="why"><b>为什么关注：</b>典型的「订阅＋积分」多模型聚合控制台——一个订阅覆盖自研与几乎全部主流第三方模型，适合不想自己拼网关的团队。</div>
+        <div class="num">
+          Plus <b>$30/月</b> 含 10,000 credits；Pro <b>$90/月</b> 40,000；Ultra <b>$300/月</b> 150,000<br>
+          年付月均 $25 / $75 / $250，<b>约省 16.7%</b>（页面写「Save up to 20%」，与任一分档不符）<br>
+          模型：Ray 系列 + Veo 3.1、Kling 4.0、Seedance 2.5、MiniMax H3、Flux 3、Nano Banana 2、Seedream 5.5、Ideogram 4.6、ElevenLabs<br>
+          Team 与 Enterprise 需联系销售，未公开积分与席位下限
+        </div>
+      </div>
+      <div class="card">
+        <div class="head"><h3>中国阵营</h3><span class="badge mid"><i></i>定价一手 · 营收二手</span></div>
+        <div class="why"><b>为什么关注：</b>规模、开放平台与开源三条线并行，是唯一在三种路线上都有人跑通的市场。</div>
+        <div class="num">
+          <b>可灵</b>（快手）开放平台按秒/按张计费（视频 1 积分≈1 元，图片 0.025 元/积分）；2026 Q2 营收超 <b>RMB 8.5 亿</b>（同比 +200%）、用户 <b>100M+</b>、企业客户约 5 万；2026-07 融资约 <b>$3B @ 约 $18B</b><br>
+          <b>海螺</b>（MiniMax）：网页 + 移动 App 双端控制台，招股书列明服务创作者、广告主与日常用户<br>
+          <b>即梦 Seedance</b>（字节）：创作工具内嵌（剪映）+ 多镜头一致性<br>
+          <b>通义万相 Wan</b>（阿里）：开源权重 + 百炼云服务，面向企业私有化<br>
+          <span style="color:var(--ink-3)">营收、用户量与融资为二手估算与媒体报道，非一手财报</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="head"><h3>画布 / Agent 创业阵营</h3><span class="badge low"><i></i>二手报道</span></div>
+        <div class="why"><b>为什么关注：</b>「节点画布 + Agent」正成为新进入者的主流产品形态，这一批在赌形态本身即护城河。</div>
+        <div class="num">
+          <b>Lovart</b>（母公司 Evoken）：无限画布 ChatCanvas + 多步设计 Agent；自报 ARR 超 $80M、集团 ARR $300M（2026-05）、估值超 <b>$2B</b>，并在探索港股 IPO<br>
+          <b>Figma Weave</b>：独立节点画布（Figma 另有 MCP 服务器与内嵌式 Figma AI，两者并存）<br>
+          <b>Krea</b>：Nodes + Krea Agents<br>
+          <b>Flora</b>：FAUNA 助手<br>
+          <b>Magnific Spaces</b>（原 Freepik）<br>
+          <span style="color:var(--ink-3)">估值、ARR 与更名信息来自媒体与聚合器，未独立确认</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="framework">
+    <div class="sec-head">
+      <p class="eyebrow">选型框架</p>
+      <h2>按四个维度组合判断，而不是按模型质量</h2>
+    </div>
+    <ul class="moves">
+      <li><span class="n">01</span><p><b>形态—任务匹配度。</b><span>先确认任务需要可复现（偏向节点式）还是需要快速探索（偏向对话式），再确认交付者是谁。形态选错的代价远大于模型差一档。</span></p></li>
+      <li><span class="n">02</span><p><b>API 与开放度。</b><span>聚合网关（一个 API 调自研与第三方）正在成为独立产品层。选它等于把多厂商议价与切换成本外包出去；自建则要自己维护多份计费口径。</span></p></li>
+      <li><span class="n">03</span><p><b>单位经济性，注意计费口径分裂。</b><span>业内同时存在按秒（视频）、按张（图片）、按 token（OpenAI 图像）三种口径，且 Veo 按条估价这条已经被验证否定。任何 TCO 估算前先把分母对齐。</span></p></li>
+      <li><span class="n">04</span><p><b>企业合规与私有化。</b><span>这是证据最薄的一维：可灵的企业分层说法被推翻，Google 的视频模型有区域与配额硬约束，Runway 的 Enterprise 是报价制。想用这一维做决策，只能直接找厂商确认。</span></p></li>
+    </ul>
+  </section>
+
+  <section id="open">
+    <div class="sec-head">
+      <p class="eyebrow">未解问题</p>
+      <h2>四个还没有答案的问题</h2>
+    </div>
+    <ul class="questions">
+      <li><b>Agent 形态的多步自主性到底可不可用？</b><span>Lovart Arti、Luma Agents、Krea Node Agent、comfy-cli + skills 都存在，但当前证据只证明了它们<em>存在</em>，没有独立测评证明它们比对话式或画布式更擅长完成复杂任务。</span></li>
+      <li><b>CLI / Headless 批处理在大规模生产中的单位经济性？</b><span>comfy-cli 的一次性生成仍标 beta 且经 partner credits 计价；企业级批量生成的每张/每秒真实成本与配额约束尚未厘清，Google 的区域与配额限制正是一个反例。</span></li>
+      <li><b>企业级能力的真实覆盖度差异有多大？</b><span>细粒度权限、合规、私有化、零数据保留、IP 赔偿这几项在各平台的可比证据明显不足，且本轮已有一条企业分层说法被推翻。</span></li>
+      <li><b>中文平台的产品形态是否真的与英文平台不同？</b><span>即梦的「工具内嵌」、通义万相的「开源权重」与英文阵营的「云 + 控制台」确实路径不同，但缺官方一手核对——本轮即梦与通义万相的一手定价与模型卡都未获独立复核。</span></li>
+    </ul>
+  </section>
+
+  <section id="method">
+    <div class="sec-head">
+      <p class="eyebrow">方法与可靠性</p>
+      <h2>这次验证真的跑完了</h2>
+    </div>
+    <div class="method">
+      <p><strong>验证层这次是完好的。</strong>109 个 agent 全部成功，0 报错。130 条候选主张中 25 条取得有效投票：<strong>21 条确认、4 条被推翻、0 条停留在未验证</strong>。多数结论以 3–0 通过，少数为 2–1。这也是本系列前几轮唯一一次三票对抗验证全流程跑通。</p>
+      <p><strong>失效模式与上一轮不同。</strong>上一轮的问题是验证票投不出去（上游余额报错）；这一轮的问题是<strong>检索配额耗尽</strong>——会话的 web 搜索配额用完后，有四类内容未能独立复核：Sora 关停的具体原因、即梦/通义万相/海螺的一手定价与模型卡、Wan 2.7 的 MIT 许可与本地部署细节。这几项在正文中已逐个标注。</p>
+      <p><strong>有五处抓取未获安全审查。</strong>lumalabs.ai、help.aliyun.com、developers.openai.com、klingai.com、deepwiki.com 五个抓取子任务因安全分类器超时未被审查。它们是公开的产品文档与定价页，但按流程要求，凡以其为唯一依据的数字都应人工再核一遍。</p>
+      <p><strong>来源质量分层。</strong>定价与模型版本多来自官方一手页面（Runway Dev、Google Model Garden、OpenAI 定价页、可灵开放平台、Luma、Figma 帮助中心、ComfyUI 文档）。但 Lovart/Evoken 的估值与 ARR、可灵营收与用户量、Runway 估值等为媒体与聚合器数据，属「报道但未独立确认」。deepwiki 是 AI 生成的衍生内容（关键事实有仓库一手文档佐证，但不宜单独引用）。</p>
+      <p><strong>时效性最强的一节是定价。</strong>本轮抓取集中在 2026 年 12 月前后，Runway 与可灵按季度换代，OpenAI 的视频 API 在三个月内关停。引用任何价格前请核对官网当期页面。</p>
+      <p><strong>分类标签的归属。</strong>「控制台」「CLI」这两个词是我们按界面特征做的工程归纳，港交所招股书与 Figma 帮助页都没有用过这些词。你的四类与学术 AB/PB/CB 三分法之间的映射属于分析性论断，不是原文措辞。</p>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <caption>图中数值的完整记录。破折号表示原论文未报告该项。</caption>
+        <thead><tr><th>形态</th><th>创造力支持 CSI<br>（越高越好）</th><th>可用性 SUS<br>（越高越好）</th><th>认知负荷 NASA-TLX<br>（越低越好）</th></tr></thead>
+        <tbody>
+          <tr><td class="form">卡片画布 CB</td><td class="names">76.54</td><td class="names">86.94</td><td class="names">21.30</td></tr>
+          <tr><td class="form">节点画布 PB</td><td class="names">—</td><td class="names">—</td><td class="names">37.35</td></tr>
+          <tr><td class="form">对话 / Agent AB</td><td class="names">48.77</td><td class="names">—</td><td class="names">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="sec-head">
+      <p class="eyebrow">来源</p>
+      <h2>27 个来源，按检索角度分组</h2>
+    </div>
+    <div class="sources">
+      <div>
+        <h3>形态分类学</h3>
+        <ul>
+          <li><span class="tag">论文</span><a href="https://aodr.org/xml/49535/49535.pdf">Archives of Design Research · Workflow-Net（AB/PB/CB 三分法与对照实验）</a></li>
+          <li><span class="tag">论文</span><a href="https://arxiv.org/abs/2410.22370">arXiv 2410.22370 · Conversational UI / Canvas UI 二分</a></li>
+          <li><span class="tag">官方</span><a href="https://comfy.org/cli/">ComfyUI 官方 · comfy-cli 与 agent skills</a></li>
+          <li><span class="tag">官方</span><a href="https://docs.comfy.org/comfy-cli/getting-started">ComfyUI 文档 · CLI 上手</a></li>
+          <li><span class="tag">官方</span><a href="https://help.figma.com/hc/en-us/articles/24004542669463-Generate-and-edit-images-with-Figma-AI">Figma 帮助中心 · Figma AI 图像生成</a></li>
+          <li><span class="tag">衍生</span><a href="https://deepwiki.com/hero8152/Infinite-Canvas/10-external-tools-and-integrations">DeepWiki · Infinite-Canvas 外部工具与插件（AI 生成衍生内容）</a></li>
+          <li><span class="tag">博客</span><a href="https://openart.ai/blog/mcp-vs-cli-ai-image-video-generation/">OpenArt · MCP vs CLI</a></li>
+          <li><span class="tag">博客</span><a href="https://dev.to/deeflect/genvas-why-i-left-the-chat-box-out-of-my-local-ai-media-node-canvas-m46">dev.to · 本地节点画布为何不放对话框</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>国际平台与定价</h3>
+        <ul>
+          <li><span class="tag">定价</span><a href="https://dev.runway.com/pricing">Runway Dev 定价页</a></li>
+          <li><span class="tag">文档</span><a href="https://docs.dev.runwayml.com/guides/pricing">Runway 开发者文档 · 定价指南</a></li>
+          <li><span class="tag">新闻</span><a href="https://runway.com/news/runway-series-e-funding">Runway · Series E 公告</a></li>
+          <li><span class="tag">媒体</span><a href="https://techcrunch.com/2026/02/10/ai-video-startup-runway-raises-315m-at-5-3b-valuation-eyes-more-capable-world-models/">TechCrunch · Runway $315M @ $5.3B</a></li>
+          <li><span class="tag">定价</span><a href="https://cloud.google.com/model-garden/pricing">Google Cloud Model Garden 定价</a></li>
+          <li><span class="tag">模型卡</span><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/3-1-generate">Google · Veo 3.1 模型卡</a></li>
+          <li><span class="tag">定价</span><a href="https://developers.openai.com/api/docs/pricing">OpenAI API 定价页</a></li>
+          <li><span class="tag">文档</span><a href="https://developers.openai.com/api/docs/guides/video-generation">OpenAI · 视频生成指南（关停说明）</a></li>
+          <li><span class="tag">帮助</span><a href="https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation">OpenAI 帮助 · Sora 关停须知</a></li>
+          <li><span class="tag">定价</span><a href="https://lumalabs.ai/pricing">Luma 定价页</a></li>
+          <li><span class="tag">榜单</span><a href="https://artificialanalysis.ai/video/leaderboard/text-to-video">Artificial Analysis · 文生视频榜</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>中文生态</h3>
+        <ul>
+          <li><span class="tag">定价</span><a href="https://klingai.com/dev/pricing">可灵开放平台定价</a></li>
+          <li><span class="tag">一手</span><a href="https://www1.hkexnews.hk/listedco/listconews/sehk/2025/1231/2025123100026_c.pdf">MiniMax 港交所招股书（海螺双端产品）</a></li>
+          <li><span class="tag">一手</span><a href="https://ir.kuaishou.com/zh-hans/news-releases/news-release-details/kelingainianhuashouruyunxingluzai2025nian12yueda24yimeijin/">快手投资者关系 · 可灵年化收入</a></li>
+          <li><span class="tag">文档</span><a href="https://help.aliyun.com/zh/model-studio/model-pricing">阿里云百炼 · 模型定价</a></li>
+          <li><span class="tag">估值</span><a href="https://sacra.com/c/kling/">Sacra · 可灵营收估算（二手）</a></li>
+          <li><span class="tag">媒体</span><a href="https://www.ithome.com/1/025/510.htm">IT之家 · 通义万相开源与私有化</a></li>
+          <li><span class="tag">媒体</span><a href="https://sincosphere.cn/learn/choose-video-model-2026/">Sincosphere · 2026 视频模型选型盘点</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>可编程性与创业阵营</h3>
+        <ul>
+          <li><span class="tag">官方</span><a href="https://docs.comfy.org/agent-tools/mcp">ComfyUI 文档 · Agent 工具与 MCP</a></li>
+          <li><span class="tag">官方</span><a href="https://docs.comfy.org/development/api-development/sdks">ComfyUI 文档 · SDK</a></li>
+          <li><span class="tag">仓库</span><a href="https://github.com/Comfy-Org/comfy-mcp">Comfy-Org/comfy-mcp</a></li>
+          <li><span class="tag">文档</span><a href="https://docs.dev.runwayml.com/workflows/">Runway 文档 · Workflows</a></li>
+          <li><span class="tag">文档</span><a href="https://fal.ai/docs/documentation/model-apis/workflows">fal.ai 文档 · Workflows</a></li>
+          <li><span class="tag">官方</span><a href="https://nodetool.ai/solutions/self-hosted">nodetool · 自托管方案</a></li>
+          <li><span class="tag">媒体</span><a href="https://36kr.jp/499141/">36Kr · Lovart/Evoken 融资</a></li>
+          <li><span class="tag">媒体</span><a href="https://www.yicaiglobal.com/news/liblibai-parent-evoken-valued-at-over-usd2-billion-after-new-funding-round/">Yicai Global · Evoken 估值（二手）</a></li>
+          <li><span class="tag">对比</span><a href="https://www.8frame.co/blog/figma-weave-vs-flora">8frame · Figma Weave vs Flora</a></li>
+          <li><span class="tag">机构</span><a href="https://pitchbook.com/news/articles/from-models-to-studios-how-ai-video-investment-is-evolving">PitchBook · AI 视频投资演变</a></li>
+          <li><span class="tag">媒体</span><a href="https://www.theinformation.com/briefings/kuaishous-kling-ai-video-unit-reaches-500-million-annualized-revenue">The Information · 可灵年化收入（二手）</a></li>
+          <li><span class="tag">官网</span><a href="https://flora.ai/">flora.ai</a> · <a href="https://www.krea.ai/">krea.ai</a> · <a href="https://www.magnific.com/">magnific.com</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>快照日期 2026-12-10 · 范围：AIGC 图像与视频生成的产品形态与平台图谱 · 面向产品与技术决策者。</p>
+    <p>验证结果：25 条主张取得投票，21 条确认、4 条被推翻、0 条未验证。四类未复核项与五处未获安全审查的抓取已在「方法与可靠性」中逐条标注。</p>
+  </footer>
+</main>
+
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var tip = document.getElementById('tip');
+  var live = null;
+  function render(el) {
+    var parts = (el.getAttribute('data-tip') || '').split('|');
+    if (parts.length < 2) return false;
+    tip.innerHTML = '';
+    var b = document.createElement('b');
+    b.textContent = parts[0];
+    var v = document.createElement('div');
+    v.textContent = parts[1];
+    tip.appendChild(b); tip.appendChild(v);
+    if (parts[2]) {
+      var s = document.createElement('small');
+      s.textContent = parts[2];
+      tip.appendChild(s);
+    }
+    return true;
+  }
+  function place(x, y) {
+    var r = tip.getBoundingClientRect();
+    var left = Math.min(Math.max(12, x + 14), window.innerWidth - r.width - 12);
+    var top = y - r.height - 14;
+    if (top < 12) top = y + 18;
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+  function show(el, x, y) { if (!render(el)) return; tip.setAttribute('data-on', '1'); place(x, y); live = el; }
+  function hide(el) { if (!el || live === el) live = null; tip.setAttribute('data-on', '0'); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tip]'), function (el) {
+    el.style.cursor = 'help';
+    el.addEventListener('pointerenter', function (e) { show(el, e.clientX, e.clientY); });
+    el.addEventListener('pointermove', function (e) { if (live === el) place(e.clientX, e.clientY); });
+    el.addEventListener('pointerleave', function () { hide(el); });
+    el.addEventListener('focus', function () { var r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.top + r.height / 2); });
+    el.addEventListener('blur', function () { hide(el); });
+  });
+  window.addEventListener('scroll', function () { hide(live); }, { passive: true });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(live); });
+})();
+</script>
