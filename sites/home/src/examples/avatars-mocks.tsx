@@ -25,7 +25,7 @@ export function BotRoster() {
       <div className="mock-bots-head">Bots</div>
       {ROSTER.map((b) => (
         <div className="mock-bots-row" key={b.name}>
-          <BotAvatar type={b.type} state={b.state} size={36} />
+          <BotAvatar type={b.type} state={b.state} size={36} shading="plastic" />
           <span className="mock-bots-text">
             <span className="mock-bots-name">{b.name}</span>
             {b.state === "working" ? (
@@ -117,7 +117,7 @@ export function BotChat({ paused = false }: { paused?: boolean }) {
     <div className="mock-thread" aria-label="Chat">
       <div className="mock-thread-user">Can you summarise the thread with Acme?</div>
       <div className="mock-thread-bot">
-        <BotAvatar type="flower" state={state} size={32} paused={paused} />
+        <BotAvatar type="flower" state={state} size={32} paused={paused} shading="plastic" />
         {/* The answer's own box, always: a hidden copy holds the height
             while the bot thinks, so neither the avatar nor the bubble
             above it moves when the reply arrives. */}

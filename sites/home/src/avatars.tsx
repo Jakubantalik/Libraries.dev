@@ -34,11 +34,12 @@ const STATE_OPTIONS = [
   { value: "sleeping", label: "Sleeping", locked: PRO_NOTE },
 ] as const;
 
-/* Fabric, the plush fur, is the library's default and plastic the glossy
-   look of 0.1; the other three are the Studio's, locked in the row. */
+/* The page shows plastic, the glossy look, first; fabric (the plush fur) is
+   still the library's default, so the snippet names shading="plastic". The
+   other three are the Studio's, locked in the row. */
 const SHADING_OPTIONS = [
-  { value: "fabric", label: "Fabric" },
   { value: "plastic", label: "Plastic" },
+  { value: "fabric", label: "Fabric" },
   { value: "crisp", label: "Crisp", locked: PRO_NOTE },
   { value: "smooth", label: "Smooth", locked: PRO_NOTE },
   { value: "flat", label: "Flat", locked: PRO_NOTE },
@@ -146,6 +147,7 @@ function Team() {
               color={ROW_COLOR[t]}
               state={hot === t ? "working" : "default"}
               size={96}
+              shading="plastic"
               interactive={!arrange}
             />
             <span className="ex-avatars-name">{botAvatarPresets[t].label}</span>
@@ -160,7 +162,7 @@ function AvatarsPlayground() {
   const [type, setType] = useState<BotAvatarType>("clover");
   const [state, setState] = useState<BotAvatarState>("default");
   const [size, setSize] = useState<Size>("96");
-  const [shading, setShading] = useState<BotAvatarShading>("fabric");
+  const [shading, setShading] = useState<BotAvatarShading>("plastic");
   /* Paused on arrival, like every other library's stage: the pose shows,
      the motion waits for Play. The examples above run on their own. */
   const [paused, setPaused] = useState(true);
