@@ -943,18 +943,21 @@ html[data-theme="light"] .st-preset-save:active { background: #fafafa; }
   /* Reach the panel's edges so the scrim resolves into the surface with
      no seam; the panel's 16px padding comes back as our own. */
   margin: 0 -16px -16px;
-  padding: 0 16px 16px;
+  padding: 0 16px;
+  /* A stage taller than the options stretches the panel; growing with it
+     keeps the scrim's end on the real bottom edge. */
+  flex: 1 0 auto;
 }
 /* The replica is a hint, not a second panel: it lists everything the
    Studio adds, but only the first rows are ever legible under the scrim,
-   so the stack is clipped to that depth. Without the cap a long list
+   so the stack is clipped to one row, gone by the panel's edge. Without the cap a long list
    stretches the whole playground — the grid stretches the stage to match
    this column. */
 .pg-teaser-locked {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-height: 140px;
+  max-height: 47px;
   overflow: hidden;
   opacity: 0.2;
   pointer-events: none;
@@ -969,19 +972,19 @@ html[data-theme="light"] .st-preset-save:active { background: #fafafa; }
    on their own: same 32px pill, label on the middle line. */
 .pg-teaser-locked .pg-tab { display: inline-flex; align-items: center; }
 
-/* Scrim: transparent over the tail of the real controls, solid panel by
-   two-thirds down (Figma stops 5% -> 69%). The mask ramps the whole
-   layer in from nothing, so the 4px backdrop blur arrives progressively
-   instead of starting at a hard line. */
+/* Scrim: clear at the top of the locked row, solid panel where the row is
+   clipped, 47px down. Stops are in px so a teaser that grows to the foot of
+   a taller panel keeps the same short fade over plain panel. The mask ramps
+   the 4px backdrop blur in with it instead of starting at a hard line. */
 .pg-teaser-scrim {
   position: absolute;
-  inset: -14px 0 0;
+  inset: 0;
   border-radius: 0 0 16px 16px;
-  background: linear-gradient(to bottom, rgba(27, 27, 27, 0) 5%, #1b1b1b 69%);
+  background: linear-gradient(to bottom, rgba(27, 27, 27, 0) 0, #1b1b1b 47px);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 30%);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 30%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 47px);
+  mask-image: linear-gradient(to bottom, transparent 0, black 47px);
   pointer-events: none;
 }
 

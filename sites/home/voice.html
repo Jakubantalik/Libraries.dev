@@ -116,20 +116,6 @@
     /* The chat host: 371px where it fits, the card's width where it does
        not; the glow follows through the library's \`scale\`. */
     .voice-fit { width: 100%; max-width: 371px; }
-    /* The taller stage stretches the options panel past its two controls,
-       so the teaser grows to the panel's foot: its scrim then resolves
-       into the surface at the real bottom edge instead of 70px above it,
-       where the blur edge and the rounded corners showed as a seam. The
-       scrim's ramps are the stock ones (5% / 69% and 30% of a 230px
-       layer) pinned in px, so the taller layer does not stretch them
-       and leave the first locked row half-uncovered; the extra height is
-       plain panel. */
-    #playground .pg-teaser { flex: 1; }
-    #playground .pg-teaser-scrim {
-      background: linear-gradient(to bottom, rgba(27, 27, 27, 0) 12px, #1b1b1b 159px);
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 69px);
-      mask-image: linear-gradient(to bottom, transparent 0, #000 69px);
-    }
     /* The phone row: the crop is flush with the top edge (its -48px
        margin eats the row's top padding) and the row grows to leave 40px
        under it, rather than the fixed 370px that left 13. */

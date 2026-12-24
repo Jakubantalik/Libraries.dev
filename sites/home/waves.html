@@ -113,14 +113,6 @@
     /* Distortion waves: a dialog (React) or a whole phone screen (SwiftUI),
        centred on the stage; both are the preview's own, see
        src/distortion-waves. */
-    /* The teaser grows to the panel's foot: its scrim then resolves into the
-       surface at the real bottom edge. */
-    #playground .pg-teaser { flex: 1; }
-    #playground .pg-teaser-scrim {
-      background: linear-gradient(to bottom, rgba(27, 27, 27, 0) 12px, #1b1b1b 159px);
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 69px);
-      mask-image: linear-gradient(to bottom, transparent 0, #000 69px);
-    }
     .pg-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
     /* Install: reference rows under the code. */
     .dw-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
