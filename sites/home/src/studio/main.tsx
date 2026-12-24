@@ -168,7 +168,7 @@ function FeedbackPage({ email, onBack, onSent }: { email: string; onBack: () => 
       .catch(() => {
         const subject = encodeURIComponent("Feedback on Libraries.dev");
         const body = encodeURIComponent(text + "\n\nFrom " + window.location.href);
-        setNote({ kind: "err", html: `Could not send. <a href="mailto:jakubja@gmail.com?subject=${subject}&body=${body}">Email it instead</a>.` });
+        setNote({ kind: "err", html: `Could not send. <a href="mailto:hello@libraries.dev?subject=${subject}&body=${body}">Email it instead</a>.` });
       })
       .then(() => setSending(false));
   };
@@ -313,7 +313,7 @@ function AvatarMenu({ email }: { email: string }) {
               <span className="tl-menu-item-label">Feedback</span>
               <span className="tl-menu-trail"><MenuChevron /></span>
             </div>
-            <a className="tl-menu-item" href="mailto:jakubja@gmail.com" role="menuitem">
+            <a className="tl-menu-item" href="mailto:hello@libraries.dev" role="menuitem">
               <span className="tl-menu-item-label">Support</span>
             </a>
           </div>

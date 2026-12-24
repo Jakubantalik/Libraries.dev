@@ -2,6 +2,8 @@
 
 Animated border beam effect for React. A lightweight component that adds a traveling or breathing glow animation around any element — cards, buttons, inputs, or search bars.
 
+[Live demo](https://libraries.dev/beam) · [Reference for coding agents](https://libraries.dev/llms/border-beam.md) · [Tune it in the Studio](https://libraries.dev/studio) · [Repository](https://github.com/Jakubantalik/Libraries.dev) · [Report an issue](https://github.com/Jakubantalik/Libraries.dev/issues)
+
 ## Install
 
 ```bash
@@ -122,7 +124,7 @@ function Composer() {
 </BorderBeam>
 ```
 
-With [Libraries Pro](https://libraries.dev/pricing), `success` plays a moment instead: **Fall** (the beam keeps moving while its pixels drop off and fall) or **Wave** (a ring of dust flies off the edge). The plugin comes with the Pro skill (`npx libraries-dev skill --pro` copies `border-beam-pro/` into your project) and is tuned in the [Studio](https://libraries.dev/studio):
+With [Libraries Pro](https://libraries.dev/pro), `success` plays a moment instead: **Fall** (the beam keeps moving while its pixels drop off and fall) or **Wave** (a ring of dust flies off the edge). The plugin comes with the Pro skill (`npx libraries-dev skill --pro` copies `border-beam-pro/` into your project) and is tuned in the [Studio](https://libraries.dev/studio):
 
 ```tsx
 import { beamSuccess } from './border-beam-pro';

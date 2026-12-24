@@ -1,5 +1,7 @@
 # liquid-gooey
 
+[Live demo](https://libraries.dev/gooey) · [Reference for coding agents](https://libraries.dev/llms/liquid-gooey.md) · [Tune it in the Studio](https://libraries.dev/studio) · [Repository](https://github.com/Jakubantalik/Libraries.dev) · [Report an issue](https://github.com/Jakubantalik/Libraries.dev/issues)
+
 Liquid effects for React UI. Two effects and one modifier cover the whole family:
 
 - **Morph** — touching pieces merge gooily and change shape like jelly. Menus, avatar groups, morphing panels.

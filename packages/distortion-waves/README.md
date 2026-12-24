@@ -11,9 +11,9 @@ Three types:
 - **Horizontal** — across the view from a tall source at the left.
 - **Center** — a ring out from an avatar or icon, round a sheet or card.
 
-For React on the web, for SwiftUI and for React Native. Try it on
-[libraries.dev/waves](https://libraries.dev/waves), and tune every option in
-the Studio.
+For React on the web, for SwiftUI and for React Native.
+
+[Live demo](https://libraries.dev/waves) · [Reference for coding agents](https://libraries.dev/llms/distortion-waves.md) · [Tune it in the Studio](https://libraries.dev/studio) · [Repository](https://github.com/Jakubantalik/Libraries.dev) · [Report an issue](https://github.com/Jakubantalik/Libraries.dev/issues)
 
 ## React
 

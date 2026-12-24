@@ -183,7 +183,7 @@
       .catch(function () {
         var subject = encodeURIComponent("Feedback on Libraries.dev");
         var body = encodeURIComponent(message + "\n\nFrom " + location.href);
-        fbNoteSet("err", 'Could not send. <a href="mailto:jakubja@gmail.com?subject=' + subject + "&body=" + body + '">Email it instead</a>.');
+        fbNoteSet("err", 'Could not send. <a href="mailto:hello@libraries.dev?subject=' + subject + "&body=" + body + '">Email it instead</a>.');
       })
       .then(function () {
         fbSending = false;
@@ -235,7 +235,7 @@
   var ACTIONS = [
     { label: "Get Pro access", href: "/pro.html" },
     { label: "View on GitHub", href: "https://github.com/Jakubantalik/Libraries.dev", external: true },
-    { label: "Contact support", href: "mailto:jakubja@gmail.com" }
+    { label: "Contact support", href: "mailto:hello@libraries.dev" }
   ];
 
   var searchBtn = document.getElementById("nav-search-btn");

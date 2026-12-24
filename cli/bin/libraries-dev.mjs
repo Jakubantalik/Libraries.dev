@@ -81,7 +81,7 @@ async function api(path, init, what) {
   let data = null;
   try { data = JSON.parse(text); } catch { /* not our API answering */ }
   if (data === null) {
-    die(`${what}: ${API} answered ${res.status} with a page instead of the API. A firewall, VPN, proxy or browser check is in the way; try another network, or email jakubja@gmail.com.`);
+    die(`${what}: ${API} answered ${res.status} with a page instead of the API. A firewall, VPN, proxy or browser check is in the way; try another network, or email hello@libraries.dev.`);
   }
   return { res, data };
 }
