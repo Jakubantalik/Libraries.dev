@@ -2,7 +2,7 @@
 
 Animated WebGL "image generation / loader" effect for React. Wrap any card and it gets a real-time shader-driven loading mosaic that periodically reveals an image from a pool you provide. Ports the canonical `image.html` effect into a small, performant React library.
 
-Live demo: [image.jakubantalik.com](https://image.jakubantalik.com)
+[Live demo](https://libraries.dev/image) · [Reference for coding agents](https://libraries.dev/llms/img-fx.md) · [Tune it in the Studio](https://libraries.dev/studio) · [Repository](https://github.com/Jakubantalik/img-fx) · [Report an issue](https://github.com/Jakubantalik/img-fx/issues)
 
 ## Install
 

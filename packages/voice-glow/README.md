@@ -2,6 +2,8 @@
 
 `voice-glow` on npm.
 
+[Live demo](https://libraries.dev/voice) · [Reference for coding agents](https://libraries.dev/llms/voice-glow.md) · [Tune it in the Studio](https://libraries.dev/studio) · [Repository](https://github.com/Jakubantalik/Libraries.dev) · [Report an issue](https://github.com/Jakubantalik/Libraries.dev/issues)
+
 Sound-reactive glow for React. A centered, colorful beam along the bottom edge of any element — a chat input, a search bar, a card — that rises and blooms with the intensity of a voice. Feed it a microphone stream, or drive it yourself.
 
 On iOS it is native too: [`VoiceGlowKit`](ports/ios/VoiceGlowKit) is the same glow as a SwiftUI package — see [SwiftUI](#swiftui).
