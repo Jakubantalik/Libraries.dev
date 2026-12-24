@@ -330,6 +330,16 @@
       mobilePro.setAttribute("data-state", entitled ? "studio" : "get-pro");
       if (mobilePro.hasAttribute("data-entitled-only")) mobilePro.hidden = !entitled;
     }
+    // Library page header: the page ships "Get access" to pricing, and an
+    // entitled visitor gets the way into that library's Studio bench instead.
+    // data-entitled also brings back the wand and its sparks (playground.css).
+    var headStudio = document.querySelector(".detail-head-actions .detail-studio[data-studio-href]");
+    if (headStudio) {
+      var headStudioLabel = headStudio.querySelector(".t-pro-btn-label");
+      if (headStudioLabel) headStudioLabel.textContent = entitled ? "Tune in Studio" : "Get access";
+      headStudio.setAttribute("href", entitled ? headStudio.getAttribute("data-studio-href") : "/pro.html");
+      headStudio.toggleAttribute("data-entitled", entitled);
+    }
     // Footer "Sign in" link (present on every page): label follows auth state.
     var footerLink = document.getElementById("footer-signin");
     if (footerLink) {

@@ -441,6 +441,13 @@ html[data-theme="dark"] .detail-tabs.proto-modal-tabs {
 .detail-studio svg,
 .detail-studio img { position: relative; z-index: 1; width: 16px; height: 16px; display: block; flex: none; }
 
+/* Without Pro the header button reads "Get access" and leads to pricing: no
+   wand and no sparks, at the paywall pill's padding. pro-client.js sets
+   data-entitled for Pro visitors, whose button is Tune in Studio. */
+.detail-head-actions .detail-studio:not([data-entitled]) { padding: 0 14px; }
+.detail-head-actions .detail-studio:not([data-entitled]) img,
+.detail-head-actions .detail-studio:not([data-entitled]) .detail-studio-sparks { display: none; }
+
 /* Wand sparks on hover — the Refine tool's refine button (.tl-refine-btn
    .tl-refine-sparks). Ten 1.5px dots pinned to the wand's tip, each with
    its own start offset, travel vector, duration and stagger, looping while
