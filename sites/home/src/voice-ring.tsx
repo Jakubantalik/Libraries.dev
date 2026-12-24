@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { VoiceRing, useMicrophone, type VoiceOrbState, type VoiceRingType } from "voice-ring";
 import { demoGetter, MIC_STATUS } from "./examples/voice-mocks";
 import { CodeBlock } from "./examples/CodeCopy";
-import { StudioTeaser } from "./examples/StudioTeaser";
+import { StudioPitch, StudioTeaser } from "./examples/StudioTeaser";
 import { PgTabs } from "./examples/PgTabs";
 
 /* Voice ring detail page — one React island: the examples, the playground
@@ -184,6 +184,7 @@ function RingPlayground() {
         </div>
 
         <div className="pg-controls" id="playground-controls">
+          <StudioPitch />
           {/* The Voice page's order: Source first, then Type, State, Emotion. */}
           <PgTabs label="Source" options={SOURCE_OPTIONS} value={source} onChange={chooseSource} extra={SOURCES_LOCKED} />
           {isMic && MIC_STATUS[mic.state] && (

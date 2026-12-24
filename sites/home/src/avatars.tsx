@@ -9,7 +9,7 @@ import {
   type BotAvatarType,
 } from "bot-avatars";
 import { CodeBlock } from "./examples/CodeCopy";
-import { StudioTeaser } from "./examples/StudioTeaser";
+import { StudioPitch, StudioTeaser } from "./examples/StudioTeaser";
 import { BotRoster, BotChat } from "./examples/avatars-mocks";
 import { PgTabs } from "./examples/PgTabs";
 import { DemoDevPanel } from "./examples/DemoDevPanel";
@@ -209,6 +209,7 @@ function AvatarsPlayground() {
         </div>
 
         <div className="pg-controls" id="playground-controls">
+          <StudioPitch />
           <PgTabs label="Type" options={TYPE_OPTIONS} value={type} onChange={setType} open={TEAM.length} />
           <PgTabs label="State" options={STATE_OPTIONS} value={state} onChange={setState} />
           <PgTabs label="Size" options={SIZE_OPTIONS} value={size} onChange={setSize} />

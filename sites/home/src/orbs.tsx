@@ -1,7 +1,7 @@
 import { StrictMode, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { CodeBlock } from "./examples/CodeCopy";
-import { StudioTeaser } from "./examples/StudioTeaser";
+import { StudioPitch, StudioTeaser } from "./examples/StudioTeaser";
 import { ThinkingOrb, type OrbSize, type OrbState } from "thinking-orbs";
 import { MAC_ARROW, isMacPointer } from "./examples/macCursor";
 import { GravityDevPanel } from "./examples/GravityDevPanel";
@@ -175,6 +175,7 @@ function OrbPlayground() {
       </div>
 
       <div className="pg-controls">
+        <StudioPitch />
         <PgTabs label="State" options={STATE_OPTIONS} value={state} onChange={setState} extra={STATES_LOCKED} />
 
         <PgTabs

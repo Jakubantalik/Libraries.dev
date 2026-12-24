@@ -7,7 +7,7 @@ import {
   MockSearchBar,
 } from "./examples/beam-mocks";
 import { CodeBlock } from "./examples/CodeCopy";
-import { StudioTeaser } from "./examples/StudioTeaser";
+import { StudioPitch, StudioTeaser } from "./examples/StudioTeaser";
 import { PgTabs } from "./examples/PgTabs";
 
 /* Beam detail page — one React island rendering the whole playground grid
@@ -186,6 +186,7 @@ function BeamPlayground() {
         </div>
 
         <div className="pg-controls" id="playground-controls">
+          <StudioPitch />
           <PgTabs label="Family" options={FAMILY_OPTIONS} value={family} onChange={handleFamilyChange} />
           <PgTabs
             label="Type"

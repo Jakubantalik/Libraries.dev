@@ -1,7 +1,7 @@
 import { StrictMode, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { createRoot } from "react-dom/client";
 import { CodeBlock } from "./examples/CodeCopy";
-import { StudioTeaser, useEntitled, type TeaserRow } from "./examples/StudioTeaser";
+import { StudioPitch, StudioTeaser, useEntitled, type TeaserRow } from "./examples/StudioTeaser";
 import { PgTabs } from "./examples/PgTabs";
 import { DistortionWavePreview } from "./distortion-waves/Preview";
 import { WaveVariant } from "./distortion-waves/Components";
@@ -292,6 +292,7 @@ function Playground() {
         </div>
 
         <div className="pg-controls" id="playground-controls">
+          <StudioPitch />
           <div>
             <PgTabs label="Type" options={pageTypes(entitled)} value={type} onChange={setType} />
             <span className="pg-note">{phone ? SWIFT_NOTE[type] : REACT_NOTE[type]}</span>

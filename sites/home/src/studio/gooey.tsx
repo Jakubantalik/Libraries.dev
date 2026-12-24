@@ -10,7 +10,7 @@ import {
 import { Liquid } from "liquid-gooey";
 import { checkSvgFilter, tpl, type CoreWiring } from "./core";
 import { ControlsPanel, PgTabs, PgSlider, PgToggles, PgSwatches, PanelSep, Snippet, num, StageBar, PgGroup } from "./controls";
-import { StudioTeaser } from "../examples/StudioTeaser";
+import { StudioPitch, StudioTeaser } from "../examples/StudioTeaser";
 
 /* Studio — Gooey workbench. The four demos are the LIVE gooey demo page's
    prototypes (sites/gooey/playground/demos), ported verbatim in dark mode:
@@ -824,6 +824,7 @@ export function GooeyStudio({
 
       {isPublic ? (
         <div className="pg-controls">
+          <StudioPitch />
           <PgTabs label="Effect" options={EFFECT_OPTIONS} value={effect} onChange={setEffect} />
 
           {isPublic && effect !== "melt" && (

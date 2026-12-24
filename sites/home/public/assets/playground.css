@@ -934,17 +934,16 @@ html[data-theme="light"] .st-preset-save:active { background: #fafafa; }
 }
 
 /* ── Studio teaser (Figma 1425:38896) ──────────────────────────
-   The paywall foot of the options panel: a locked replica of the
-   library's Studio controls at 20% opacity, dissolved by a scrim that
-   fades the panel surface back in over a progressive 4px blur, with the
-   pitch and a Get access pill riding on top. */
+   The options panel's paywall. The pitch and its Get access pill head the
+   panel, above the controls (.pg-teaser-cta); its foot is a locked replica
+   of the library's Studio controls at 20% opacity, dissolved by a scrim
+   that fades the panel surface back in over a progressive 4px blur. */
 .pg-teaser {
   position: relative;
   /* Reach the panel's edges so the scrim resolves into the surface with
      no seam; the panel's 16px padding comes back as our own. */
   margin: 0 -16px -16px;
   padding: 0 16px 16px;
-  min-height: 196px;
 }
 /* The replica is a hint, not a second panel: it lists everything the
    Studio adds, but only the first rows are ever legible under the scrim,
@@ -955,7 +954,7 @@ html[data-theme="light"] .st-preset-save:active { background: #fafafa; }
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-height: 200px;
+  max-height: 140px;
   overflow: hidden;
   opacity: 0.2;
   pointer-events: none;
@@ -986,20 +985,17 @@ html[data-theme="light"] .st-preset-save:active { background: #fafafa; }
   pointer-events: none;
 }
 
-/* The pitch, centred a third of the way into the scrim. Only the button
-   takes the pointer; everything else lets clicks fall through. */
+/* The pitch: the panel's first block, closed by a rule that runs edge to
+   edge past the panel's 16px padding. */
 .pg-teaser-cta {
-  position: absolute;
-  left: 50%;
-  top: 36px;
-  transform: translateX(-50%);
-  width: 210px;
+  margin: 0 -16px;
+  padding: 8px 16px 20px;
+  border-bottom: 1px solid var(--pg-rule);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 26px;
+  gap: 16px;
   text-align: center;
-  pointer-events: none;
 }
 .pg-teaser-copy { display: flex; flex-direction: column; gap: 5px; }
 .pg-teaser-title {
@@ -1011,17 +1007,15 @@ html[data-theme="light"] .st-preset-save:active { background: #fafafa; }
 }
 .pg-teaser-sub {
   margin: 0;
+  max-width: 210px;
   font-size: 13px;
   font-weight: 400;
   line-height: 16px;
   color: #979797;
 }
 /* Get access IS the Tune in Studio button — same .detail-studio body and
-   rim wash; only the pointer-events opt-in and its wider padding differ. */
-.pg-teaser-btn {
-  pointer-events: auto;
-  padding: 0 14px;
-}
+   rim wash; only its wider padding differs. */
+.pg-teaser-btn { padding: 0 14px; }
 
 /* Section headings — still used by the code panels */
 .detail-section { margin-top: 0; width: 100%; }

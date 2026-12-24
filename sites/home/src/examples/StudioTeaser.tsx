@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 
-/* Studio teaser (Figma 1425:38896) — the paywall foot of every detail
-   playground panel. A locked replica of the library's real Studio controls
-   sits at 20% opacity under a scrim that fades the panel surface in over a
-   progressive blur; on top, the pitch and a Get access pill wearing the
-   Tune-in-Studio rim wash. The replica is presentation only: static
-   markup, aria-hidden, pointer-events off. */
+/* Studio teaser (Figma 1425:38896) — the paywall of every detail playground
+   panel, in two parts. StudioPitch heads the panel, above the controls: the
+   offer and a Get access pill wearing the Tune-in-Studio rim wash.
+   StudioTeaser foots it: a locked replica of the library's real Studio
+   controls at 20% opacity, fading into the panel surface. The replica is
+   presentation only: static markup, aria-hidden, pointer-events off. */
 
 /* Someone who already pays does not need selling to: for them the pill
    opens the Studio instead. pro-client.js resolves /me after the page has
@@ -31,11 +31,30 @@ export type TeaserRow =
   /** The Studio's colour picker row: a run of swatches, the first selected. */
   | { kind: "swatches"; label: string; colors: string[] };
 
-export function StudioTeaser({ rows }: { rows: TeaserRow[] }) {
+/** The offer, first in the options panel. */
+export function StudioPitch() {
   const entitled = useEntitled();
   return (
-    <div className="pg-teaser">
-      <div className="pg-teaser-locked" aria-hidden="true">
+    <div className="pg-teaser-cta">
+      <div className="pg-teaser-copy">
+        <p className="pg-teaser-title">Tune In Studio</p>
+        <p className="pg-teaser-sub">
+          Customize it to perfection in Studio with 20+ customization
+          options and AI agent assistance.
+        </p>
+      </div>
+      <a className="t-pro-btn detail-studio pg-teaser-btn" href={entitled ? "/studio/app.html" : "/pro.html"}>
+        <span className="t-pro-btn-label">{entitled ? "Open Studio" : "Get access"}</span>
+      </a>
+    </div>
+  );
+}
+
+/** The locked rows, last in the options panel. */
+export function StudioTeaser({ rows }: { rows: TeaserRow[] }) {
+  return (
+    <div className="pg-teaser" aria-hidden="true">
+      <div className="pg-teaser-locked">
         {rows.map((row) => (
           <div className="pg-teaser-group" key={row.label}>
             <div className="pg-field">
@@ -67,20 +86,7 @@ export function StudioTeaser({ rows }: { rows: TeaserRow[] }) {
         ))}
       </div>
 
-      <div className="pg-teaser-scrim" aria-hidden="true" />
-
-      <div className="pg-teaser-cta">
-        <div className="pg-teaser-copy">
-          <p className="pg-teaser-title">Tune In Studio</p>
-          <p className="pg-teaser-sub">
-            Customize it to perfection in Studio with 20+ customization
-            options and AI agent assistance.
-          </p>
-        </div>
-        <a className="t-pro-btn detail-studio pg-teaser-btn" href={entitled ? "/studio/app.html" : "/pro.html"}>
-          <span className="t-pro-btn-label">{entitled ? "Open Studio" : "Get access"}</span>
-        </a>
-      </div>
+      <div className="pg-teaser-scrim" />
     </div>
   );
 }

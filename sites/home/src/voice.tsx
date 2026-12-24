@@ -4,7 +4,7 @@ import { VoiceBeam, useMicrophone, type VoiceBeamType } from "voice-glow";
 import { ChatInputMock } from "./examples/beam-mocks";
 import { PhoneScreen, DEMO_TRANSCRIPT, demoLevel, demoGetter, MIC_STATUS } from "./examples/voice-mocks";
 import { CodeBlock } from "./examples/CodeCopy";
-import { StudioTeaser } from "./examples/StudioTeaser";
+import { StudioPitch, StudioTeaser } from "./examples/StudioTeaser";
 import { PgTabs } from "./examples/PgTabs";
 
 /* Voice detail page — one React island rendering the examples, the
@@ -286,6 +286,7 @@ function VoicePlayground() {
         </div>
 
         <div className="pg-controls" id="playground-controls">
+          <StudioPitch />
           {/* The Studio's order: Source, Type, Look (and its magnet), Emotion. */}
           <PgTabs label="Source" options={SOURCE_OPTIONS} value={source} onChange={chooseSource} extra={SOURCES_LOCKED} />
           {isMic && MIC_STATUS[mic.state] && (

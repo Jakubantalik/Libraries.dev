@@ -1,7 +1,7 @@
 import { StrictMode, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { CodeBlock } from "./examples/CodeCopy";
-import { StudioTeaser } from "./examples/StudioTeaser";
+import { StudioPitch, StudioTeaser } from "./examples/StudioTeaser";
 import {
   ImageGeneration,
   type ImageGenerationCycleEvent,
@@ -199,6 +199,7 @@ function ImagePlayground() {
       </div>
 
       <div className="pg-controls">
+        <StudioPitch />
         <div className="pg-field" role="radiogroup" aria-label="Shader preset">
           <span className="pg-label">Type</span>
           <div className="pg-tabs">

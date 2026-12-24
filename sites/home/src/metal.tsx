@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { CodeBlock } from "./examples/CodeCopy";
 import { MetalExamplesV2, useMetalCursorSprite } from "./examples/metal-examples-v2";
-import { StudioTeaser } from "./examples/StudioTeaser";
+import { StudioPitch, StudioTeaser } from "./examples/StudioTeaser";
 import { PgTabs } from "./examples/PgTabs";
 import { MetalFx, MetalText, setCursorLightConfig, useMetalBend, useMetalTextReflection } from "metal-fx";
 
@@ -198,6 +198,7 @@ function MetalPlayground() {
       </div>
 
       <div className="pg-controls">
+        <StudioPitch />
         <PgTabs
           label="Type"
           options={V2_TYPE_OPTIONS}
