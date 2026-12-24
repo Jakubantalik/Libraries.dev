@@ -4248,8 +4248,9 @@
       padding: 20px;
     }
     /* Free, Pro and Business side by side (as on transitions.dev/pro); they
-       stack on narrow viewports. Cards stretch to the tallest one and the
-       CTAs pin to the bottom so the buttons sit on one line. */
+       stack on narrow viewports. Cards stretch to the tallest one. The CTA
+       sits under the billing line, above the features, so the buttons share
+       one line and show without scrolling past the list. */
     .pro-price-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 325px));
@@ -4258,7 +4259,6 @@
       width: 100%;
     }
     .pro-price-grid .pro-price-card { width: auto; }
-    .pro-price-grid .pro-price-cta { margin-top: auto; }
     .pro-price-plan-name {
       font-family: var(--font-sans);
       font-size: 18px;
@@ -4459,6 +4459,13 @@
     }
     html[data-theme="dark"] .pro-price-cta:hover { background: #e8e8e8; }
     html[data-theme="dark"] .pro-price-cta:active { background: #d8d8d8; }
+    /* Free is the quiet option: the site's secondary button (.skill-btn--secondary). */
+    .pro-price-cta.pro-price-cta--secondary { background: #f5f5f5; color: #17181c; box-shadow: none; }
+    .pro-price-cta.pro-price-cta--secondary:hover { background: #ececec; }
+    .pro-price-cta.pro-price-cta--secondary:active { background: #e0e0e0; }
+    html[data-theme="dark"] .pro-price-cta.pro-price-cta--secondary { background: rgba(255, 255, 255, 0.08); color: #ededed; }
+    html[data-theme="dark"] .pro-price-cta.pro-price-cta--secondary:hover { background: rgba(255, 255, 255, 0.12); }
+    html[data-theme="dark"] .pro-price-cta.pro-price-cta--secondary:active { background: rgba(255, 255, 255, 0.14); }
 
     /* ── Enterprise row: the card surface, as wide as the three cards above,
           text on the left and the CTA on the right; stacks on narrow screens. */
@@ -5398,6 +5405,7 @@
             </div>
             <div class="pro-price-seat" data-price-seat>Free forever, no card needed</div>
           </div>
+          <a class="pro-price-cta pro-price-cta--secondary" href="#" data-plan="free">Join for free</a>
           <ul class="pro-feature-list">
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>All libraries, free variants</li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Install guides and copy-ready code for every library</li>
@@ -5405,7 +5413,6 @@
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span><span class="pro-feature-text">Model license for personal and non-commercial use<span class="cmp-info"><button type="button" class="cmp-info-btn" aria-label="What does the free model license cover?" aria-describedby="tip-free-model-license">i</button><span class="cmp-tip" id="tip-free-model-license" role="tooltip">Build, prototype and ship personal or non-commercial apps. Shipping a model in a commercial app needs Pro (up to 10,000 monthly users) or Business (up to 50,000), or Enterprise above that.</span></span></span></li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Agent skill for Claude Code, Cursor and Codex</li>
           </ul>
-          <a class="pro-price-cta" href="#" data-plan="free">Join for free</a>
         </div>
 
         <div class="pro-price-card" data-plan-card="solo">
@@ -5417,6 +5424,7 @@
             </div>
             <div class="pro-price-seat" data-price-seat>Billed monthly</div>
           </div>
+          <a class="pro-price-cta" href="mailto:jakubja@gmail.com?subject=Libraries%20Pro%20access" data-plan="solo">Get Pro</a>
           <ul class="pro-feature-list">
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>License for solo builders and freelancers</li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span><span class="pro-feature-text"><span class="pro-credit-text p6-text" data-price-libs>All libraries, Pro presets and variants</span></span></li>
@@ -5427,7 +5435,6 @@
             <li class="pro-feature" data-hide-lifetime><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Every future library and update, free</li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Commercial license, unlimited projects</li>
           </ul>
-          <a class="pro-price-cta" href="mailto:jakubja@gmail.com?subject=Libraries%20Pro%20access" data-plan="solo">Get Pro</a>
         </div>
 
         <div class="pro-price-card" data-plan-card="team">
@@ -5439,6 +5446,7 @@
             </div>
             <div class="pro-price-seat" data-price-seat>Billed monthly</div>
           </div>
+          <a class="pro-price-cta" href="mailto:jakubja@gmail.com?subject=Libraries%20Business" data-plan="team">Get Business</a>
           <ul class="pro-feature-list">
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>License for companies and teams, 3 seats included</li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>All libraries, Pro presets and variants</li>
@@ -5449,7 +5457,6 @@
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span><span class="pro-feature-text">Extra Studio AI agent credits: 800 per seat each month (Pro has 300)<span class="cmp-info"><button type="button" class="cmp-info-btn" aria-label="How far do credits go?" aria-describedby="tip-credit-biz">i</button><span class="cmp-tip" id="tip-credit-biz" role="tooltip">About 400 edits a month for each seat. A tweak like “calmer” or “warmer” uses about 1 credit; rebuilding an effect’s core uses up to 20. Credits reset on the 1st.</span></span></span></li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Commercial license for your company, unlimited projects</li>
           </ul>
-          <a class="pro-price-cta" href="mailto:jakubja@gmail.com?subject=Libraries%20Business" data-plan="team">Get Business</a>
         </div>
       </div>
       <!-- Enterprise: the models only, for products past the monthly users
