@@ -838,6 +838,12 @@ export const DistortionWave = forwardRef<DistortionWaveHandle, DistortionWavePro
   const emptySV = useSharedValue<SkPicture>(empty);
   const clear = useMemo(() => Skia.Shader.MakeColor(Skia.Color("transparent")), []);
   const clearSV = useSharedValue(clear);
+  // Reused every frame. A recording copies the rects and paints it draws with.
+  const tools = useMemo(
+    () => ({ recorder: Skia.PictureRecorder(), rect: Skia.XYWHRect(0, 0, 0, 0), fill: Skia.Paint(), dot: Skia.Paint(), fade: Skia.Paint() }),
+    [],
+  );
+  const toolsSV = useSharedValue(tools);
 
   // The live layers, gathered per side; worked out again only when one of
   // them changes, not every frame of the wave.
@@ -864,9 +870,9 @@ export const DistortionWave = forwardRef<DistortionWaveHandle, DistortionWavePro
       const showC = flags.same || p <= 0 || flags.plain;
       const showR = !flags.same && (p >= 1 || flags.plain);
       if (!(showC && lives.content) && !(showR && lives.revealed)) return emptySV.value;
-      const recorder = Skia.PictureRecorder();
-      const canvas = recorder.beginRecording(Skia.XYWHRect(0, 0, box.w, box.h));
-      const fade = Skia.Paint();
+      const { recorder, rect, fade } = toolsSV.value;
+      rect.setXYWH(0, 0, box.w, box.h);
+      const canvas = recorder.beginRecording(rect);
       if (showC && lives.content) {
         if (flags.plain && !flags.same) {
           fade.setAlphaf(1 - p);
@@ -996,14 +1002,15 @@ export const DistortionWave = forwardRef<DistortionWaveHandle, DistortionWavePro
     const lr = lives.revealed && !same ? lives.revealed.shaders : [none, none, none];
     const shader = WAVE_EFFECT.makeShaderWithChildren(u, [c[0], c[1], c[2], r[0], r[1], r[2], lc[0], lc[1], lc[2], lr[0], lr[1], lr[2]]);
 
-    const recorder = Skia.PictureRecorder();
-    const canvas = recorder.beginRecording(Skia.XYWHRect(0, 0, box.w, box.h));
+    const { recorder, rect, fill, dot } = toolsSV.value;
+    rect.setXYWH(0, 0, box.w, box.h);
+    const canvas = recorder.beginRecording(rect);
     // The warm-up frame: the whole shader, in one corner pixel, drawing
     // nothing that is not already there.
     if (warmUp) canvas.clipRect(Skia.XYWHRect(0, 0, 1, 1), ClipOp.Intersect, false);
-    const paint = Skia.Paint();
-    paint.setShader(shader);
-    canvas.drawRect(Skia.XYWHRect(0, 0, box.w, box.h), paint);
+    fill.setShader(shader);
+    canvas.drawRect(rect, fill);
+    fill.setShader(null);
 
     // The dots: flat, nothing round them. White on a dark surface,
     // near-black (0.05) on a light one.
@@ -1011,7 +1018,6 @@ export const DistortionWave = forwardRef<DistortionWaveHandle, DistortionWavePro
       const dots = dotsSV.value;
       const spots: number[] = new Array(Math.floor(dots.length / PARTICLE_STRIDE) * 3);
       const n = particleSpots(dots, front, srcSV.value, st, spots);
-      const dot = Skia.Paint();
       dot.setColor(Skia.Color(flags.light ? "#0d0d0d" : "white"));
       if (px.on) {
         // Single pixels, square and crisp on the screen's own pixels,
@@ -1024,7 +1030,8 @@ export const DistortionWave = forwardRef<DistortionWaveHandle, DistortionWavePro
           const sidePx = Math.max(1, Math.round((px.lit * dots[d * PARTICLE_STRIDE + 10]) / st.particleSize));
           const x0 = Math.round(spots[d * 3] * k * pd - sidePx / 2) / pd;
           const y0 = Math.round(spots[d * 3 + 1] * k * pd - sidePx / 2) / pd;
-          canvas.drawRect(Skia.XYWHRect(x0, y0, sidePx / pd, sidePx / pd), dot);
+          rect.setXYWH(x0, y0, sidePx / pd, sidePx / pd);
+          canvas.drawRect(rect, dot);
         }
       } else {
         dot.setAntiAlias(true);
