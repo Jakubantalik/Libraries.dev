@@ -159,10 +159,9 @@ export const BorderBeam = forwardRef<HTMLDivElement, BorderBeamProps>(
     // element (~350x140). Measure the actual wrapped element and scale the glow
     // per-axis so the halo grows/shrinks to fit any component it's applied to.
     useEffect(() => {
-      if (size !== 'pulse-outside') {
-        setPulseGlowScale({ x: 1, y: 1 });
-        return;
-      }
+      // Only pulse-outside consumes the scale. Other sizes render without
+      // those CSS variables, so do not enqueue state when children change.
+      if (size !== 'pulse-outside') return;
 
       const el = internalRef.current;
       if (!el) return;
