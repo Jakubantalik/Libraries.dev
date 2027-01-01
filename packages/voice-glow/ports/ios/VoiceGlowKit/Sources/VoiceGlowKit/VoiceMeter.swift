@@ -39,6 +39,11 @@ public final class VoiceMeter {
     @ObservationIgnored let ring = SampleRing(capacity: 1 << 18)
     @ObservationIgnored private let analyser = SpectrumAnalyser(fftSize: 1024)
     @ObservationIgnored private let handlers = BufferHandlers()
+    #if os(iOS)
+    /// The audio session deactivation ``stop()`` kicked off, awaited by the
+    /// next `start` so it cannot overtake the activation.
+    @ObservationIgnored private var deactivation: Task<Void, Never>?
+    #endif
 
     public init() {}
 
@@ -73,7 +78,7 @@ public final class VoiceMeter {
         // (The simulator's audio bridge overloads and drops input at 10 ms.)
         try? session.setPreferredIOBufferDuration(0.01)
         #endif
-        try session.setActive(true)
+        try await activateSession()
         #endif
 
         let engine = AVAudioEngine()
@@ -115,7 +120,7 @@ public final class VoiceMeter {
         #if os(iOS)
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
-        try session.setActive(true)
+        try await activateSession()
         #endif
 
         let engine = AVAudioEngine()
@@ -164,9 +169,49 @@ public final class VoiceMeter {
         ring.clear()
         isRunning = false
         #if os(iOS)
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        // Deactivation is fire-and-forget here (`stop()` is synchronous);
+        // `activateSession()` waits for it before the next activation.
+        deactivation = Task {
+            try? await Self.setSessionActive(false)
+        }
         #endif
     }
+
+    #if os(iOS)
+    /// Activates the shared session once any pending deactivation is done.
+    private func activateSession() async throws {
+        if let deactivation {
+            await deactivation.value
+            self.deactivation = nil
+        }
+        try await Self.setSessionActive(true)
+    }
+
+    /// Opens or closes the shared audio session without blocking the main
+    /// thread. `setActive` is synchronous and can stall for long enough to
+    /// be noticed (Xcode flags it on the main actor), so iOS 27 gets the
+    /// asynchronous activate/deactivate pair and earlier systems make the
+    /// blocking call off the main actor.
+    nonisolated private static func setSessionActive(_ active: Bool) async throws {
+        if #available(iOS 27, *) {
+            let session = AVAudioSession.sharedInstance()
+            if active {
+                _ = try await session.activate(options: [])
+            } else {
+                _ = try await session.deactivate(options: .notifyOthersOnDeactivation)
+            }
+        } else {
+            try await Task.detached {
+                let session = AVAudioSession.sharedInstance()
+                if active {
+                    try session.setActive(true)
+                } else {
+                    try session.setActive(false, options: .notifyOthersOnDeactivation)
+                }
+            }.value
+        }
+    }
+    #endif
 
     /// The last `seconds` of audio, mono, at the hardware rate (or less while
     /// the buffer is still filling).
