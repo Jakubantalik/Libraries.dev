@@ -1,10 +1,13 @@
 /* Distortion waves — the two screens the lens bends.
 
-   A screen is a picture of one view (makeImageFromView), made a GPU texture
-   on the UI thread, with two blurred copies made from it once: the near one
-   at 7pt, as the SwiftUI stage's first copy, and the far one at the style's
-   blur radius. The copies are downsampled so the blur stays cheap, and kept,
-   so a frame of the wave is one draw that reads them. */
+   A screen is a picture of one view (makeImageFromView) with two blurred
+   copies made from it once: the near one at 7pt, as the SwiftUI stage's
+   first copy, and the far one at the style's blur radius. The copies are
+   downsampled so the blur stays cheap, and kept, so a frame of the wave is
+   one draw that reads them.
+
+   Keep all three raster. Hermes may free a GPU image or surface on its GC
+   thread, and that corrupts Skia's resource cache. */
 
 import { FilterMode, MipmapMode, Skia, TileMode, type SkImage, type SkShader } from "@shopify/react-native-skia";
 
@@ -20,17 +23,6 @@ export interface Screen {
   blur: number;
 }
 
-/** A texture copy of a raster picture, so drawing it every frame does not
-    upload it every frame. */
-function toTexture(image: SkImage): SkImage {
-  "worklet";
-  const surface = Skia.Surface.MakeOffscreen(image.width(), image.height());
-  if (!surface) return image;
-  surface.getCanvas().drawImage(image, 0, 0);
-  surface.flush();
-  return surface.makeImageSnapshot();
-}
-
 /** A blurred copy of `sharp`, downsampled so the kernel stays short. */
 function blurred(sharp: SkImage, widthPt: number, heightPt: number, sigmaPt: number): SkImage {
   "worklet";
@@ -43,14 +35,13 @@ function blurred(sharp: SkImage, widthPt: number, heightPt: number, sigmaPt: num
   const f = Math.max(1, Math.min(sigmaPx / 6, 8));
   const dw = Math.max(1, Math.round(W / f));
   const dh = Math.max(1, Math.round(H / f));
-  const surface = Skia.Surface.MakeOffscreen(dw, dh);
+  const surface = Skia.Surface.Make(dw, dh);
   if (!surface) return sharp;
   const canvas = surface.getCanvas();
   canvas.scale(dw / W, dh / H);
   const paint = Skia.Paint();
   paint.setImageFilter(Skia.ImageFilter.MakeBlur(sigmaPx, sigmaPx, TileMode.Clamp, null));
   canvas.drawImage(sharp, 0, 0, paint);
-  surface.flush();
   return surface.makeImageSnapshot();
 }
 
@@ -64,13 +55,12 @@ function shaderOf(image: SkImage, widthPt: number, heightPt: number): SkShader {
 /** A screen from a picture of a view `widthPt` × `heightPt` points. */
 export function buildScreen(picture: SkImage, widthPt: number, heightPt: number, blurPt: number): Screen {
   "worklet";
-  const sharp = toTexture(picture);
   const far = Math.max(blurPt, NEAR);
-  const near = blurred(sharp, widthPt, heightPt, NEAR);
-  const farImage = blurred(sharp, widthPt, heightPt, far);
+  const near = blurred(picture, widthPt, heightPt, NEAR);
+  const farImage = blurred(picture, widthPt, heightPt, far);
   return {
-    shaders: [shaderOf(sharp, widthPt, heightPt), shaderOf(near, widthPt, heightPt), shaderOf(farImage, widthPt, heightPt)],
-    images: [sharp, near, farImage],
+    shaders: [shaderOf(picture, widthPt, heightPt), shaderOf(near, widthPt, heightPt), shaderOf(farImage, widthPt, heightPt)],
+    images: [picture, near, farImage],
     blur: far,
   };
 }
