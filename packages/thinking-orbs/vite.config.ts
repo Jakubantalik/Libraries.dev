@@ -8,6 +8,10 @@ export default defineConfig({
     react(),
     dts({
       include: ['src'],
+      // The Vue entry is source-only for now — it is not in the published
+      // export map, so emitting declarations for it would only ship a
+      // `dist/vue/index.d.ts` pointing at an SFC with no declaration.
+      exclude: ['src/vue'],
       // two entry points now, so types are emitted per-file rather than
       // rolled into one index.d.ts
       rollupTypes: false

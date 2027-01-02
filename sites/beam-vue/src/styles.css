@@ -1,0 +1,241 @@
+:root {
+  color-scheme: dark;
+  --bg: #070707;
+  --surface: rgba(255, 255, 255, 0.04);
+  --card: rgba(255, 255, 255, 0.035);
+  --line: rgba(255, 255, 255, 0.08);
+  --text: #fbfbfb;
+  --muted: rgba(251, 251, 251, 0.55);
+  --chip: rgba(255, 255, 255, 0.06);
+  --chip-hover: rgba(255, 255, 255, 0.1);
+  --chip-on: rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: rgba(0, 0, 0, 0.03);
+  --card: rgba(0, 0, 0, 0.025);
+  --line: rgba(0, 0, 0, 0.08);
+  --text: #1a1a1a;
+  --muted: rgba(7, 7, 7, 0.55);
+  --chip: rgba(0, 0, 0, 0.05);
+  --chip-hover: rgba(0, 0, 0, 0.08);
+  --chip-on: rgba(0, 0, 0, 0.1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 56px 24px 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.tag {
+  font-size: 11px;
+  font-weight: 500;
+  vertical-align: middle;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+.sub {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--muted);
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.group {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.chip {
+  appearance: none;
+  border: 0;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.chip:hover {
+  background: var(--chip-hover);
+  color: var(--text);
+}
+
+.chip.on {
+  background: var(--chip-on);
+  color: var(--text);
+}
+
+.band > h2 {
+  margin: 0 0 16px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+  /* The BorderBeam wrapper is the grid item, and the beam is drawn against IT,
+     not against the card inside. Left on the default `stretch` every wrapper
+     grows to the row height, so a 44px `line` card sits at the top of a 200px
+     box and its beam (anchored at 100%) lands well below the card. Sizing the
+     item to its content is what keeps the beam on the element. */
+  align-items: center;
+}
+
+.grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 760px) {
+  .grid-3,
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .grid-2,
+  .grid-3,
+  .grid-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.btn {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+  cursor: pointer;
+}
+
+.btn.sm {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+}
+
+.card {
+  background: var(--card);
+  color: var(--text);
+}
+
+.card.md,
+.card.pulse {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  min-height: 92px;
+  justify-content: center;
+}
+
+.card.md {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.card strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.card span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.card.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text);
+  opacity: 0.7;
+  flex: none;
+}
+
+.mono {
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  font-size: 12px;
+}

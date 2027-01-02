@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    "jsx": "preserve",
+    "types": ["vite/client"],
+    "paths": {
+      "metal-fx": ["../../packages/metal-fx/src/index.ts"],
+      "metal-fx/vue": ["../../packages/metal-fx/src/vue/index.ts"]
+    }
+  },
+  "include": [".", "../../packages/metal-fx/src"],
+  "exclude": ["node_modules", "dist"]
+}

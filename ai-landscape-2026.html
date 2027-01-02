@@ -1,0 +1,679 @@
+<title>AI 应用全景 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* ============================================================
+   Layout: 单栏研究报告，最宽 78ch 正文；图表与表格可横向滚动。
+   图表色板已过 validate_palette.js（明/暗 × 分类/序数，全部 PASS）。
+   ============================================================ */
+:root{
+  --plane:#f7f8fa; --surface:#ffffff; --surface-2:#eef1f5;
+  --ink:#0d1117; --ink-2:#4a5262; --ink-3:#7b8494;
+  --accent:#2a78d6; --accent-ink:#1c5cab;
+  --rule:#e4e7ec; --axis:#c9cfda;
+  --series-ai:#2a78d6; --series-expert:#eb6834;
+  --ord-1:#86b6ef; --ord-2:#5598e7; --ord-3:#256abf; --ord-4:#104281;
+  --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+  --shadow:0 1px 2px rgba(13,17,23,.05), 0 6px 20px -12px rgba(13,17,23,.18);
+  --font-sans:"IBM Plex Sans", system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --maxw:76ch;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --plane:#0f1216; --surface:#171a1e; --surface-2:#1f242b;
+    --ink:#eef0f3; --ink-2:#b9c0cb; --ink-3:#8b93a1;
+    --accent:#3987e5; --accent-ink:#86b6ef;
+    --rule:#262b32; --axis:#3a4048;
+    --series-ai:#3987e5; --series-expert:#d95926;
+    --ord-1:#9ec5f4; --ord-2:#6da7ec; --ord-3:#3987e5; --ord-4:#256abf;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 20px -12px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --plane:#0f1216; --surface:#171a1e; --surface-2:#1f242b;
+  --ink:#eef0f3; --ink-2:#b9c0cb; --ink-3:#8b93a1;
+  --accent:#3987e5; --accent-ink:#86b6ef;
+  --rule:#262b32; --axis:#3a4048;
+  --series-ai:#3987e5; --series-expert:#d95926;
+  --ord-1:#9ec5f4; --ord-2:#6da7ec; --ord-3:#3987e5; --ord-4:#256abf;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 6px 20px -12px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+
+body{
+  background:var(--plane); color:var(--ink);
+  font-family:var(--font-sans); font-size:16px; line-height:1.65;
+  font-variant-numeric:tabular-nums;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0;
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:var(--maxw); margin-inline:auto; padding-block:40px 72px; display:flex; flex-direction:column; gap:44px}
+.page > *{min-width:0}
+
+h1,h2,h3{text-wrap:balance; letter-spacing:-.01em; margin:0}
+h1{font-size:clamp(28px,5vw,40px); font-weight:600; line-height:1.15}
+h2{font-size:20px; font-weight:600; line-height:1.3}
+h3{font-size:16px; font-weight:600}
+p{margin:0}
+a{color:var(--accent-ink); text-decoration:underline; text-underline-offset:2px; text-decoration-thickness:1px}
+a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:3px}
+
+.eyebrow{font-family:var(--font-mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3)}
+.lede{font-size:18px; line-height:1.6; color:var(--ink-2); max-width:64ch}
+.hero{display:flex; flex-direction:column; gap:16px; padding-bottom:28px; border-bottom:1px solid var(--rule)}
+.meta{display:flex; flex-wrap:wrap; gap:8px 24px; margin:0; padding:0; list-style:none; font-size:13px; color:var(--ink-3)}
+.meta b{color:var(--ink-2); font-weight:500}
+
+section{display:flex; flex-direction:column; gap:16px}
+.sec-head{display:flex; flex-direction:column; gap:6px; padding-top:4px}
+.sec-head .eyebrow{color:var(--accent-ink)}
+
+/* ---- 判断清单 ---- */
+.verdict{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px}
+.verdict li{display:grid; grid-template-columns:20px 1fr; gap:12px; align-items:start}
+.verdict .mark{width:20px; height:20px; margin-top:3px; border-radius:50%; background:var(--accent); color:#fff; font-family:var(--font-mono); font-size:11px; display:grid; place-items:center; font-weight:500}
+.verdict strong{font-weight:600}
+
+/* ---- 数字卡 ---- */
+.tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px}
+.tile{background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; display:flex; flex-direction:column; gap:4px}
+.tile .v{font-size:26px; font-weight:600; line-height:1.1; letter-spacing:-.02em}
+.tile .v small{font-size:14px; font-weight:500; color:var(--ink-2)}
+.tile .k{font-size:13px; color:var(--ink-2)}
+.tile .src{font-family:var(--font-mono); font-size:11px; color:var(--ink-3)}
+
+/* ---- 图表 ---- */
+figure{margin:0; background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:20px 18px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:14px}
+figcaption{font-size:13px; color:var(--ink-2); line-height:1.55}
+.chart-title{font-size:15px; font-weight:600}
+.chart-note{font-family:var(--font-mono); font-size:11px; color:var(--ink-3); letter-spacing:.02em}
+
+.plot{display:flex; flex-direction:column; gap:0}
+.axis-row{display:grid; grid-template-columns:1fr 68px; gap:12px; font-family:var(--font-mono); font-size:11px; color:var(--ink-3); padding-bottom:6px}
+.ticks{position:relative; height:16px; border-bottom:1px solid var(--axis)}
+.ticks span{position:absolute; transform:translateX(-50%); top:0}
+.ticks span:first-child{transform:translateX(0)}
+.ticks span:last-child{transform:translateX(-100%)}
+
+.rows{display:flex; flex-direction:column; gap:16px; padding-top:14px; position:relative}
+.gridlines{position:absolute; inset:0 80px 0 0; pointer-events:none}
+.gridlines i{position:absolute; top:0; bottom:0; width:1px; background:var(--rule)}
+
+.row{display:grid; grid-template-columns:1fr 68px; gap:6px 12px; align-items:center}
+.row .label{grid-column:1 / -1; grid-row:1; font-size:13.5px; color:var(--ink); line-height:1.35}
+.row .label em{display:inline; margin-left:8px; font-style:normal; font-size:11.5px; color:var(--ink-3); font-family:var(--font-mono)}
+.track{grid-column:1; grid-row:2; position:relative; height:14px; background:var(--surface-2); border-radius:4px}
+.fill{position:absolute; left:0; top:0; bottom:0; width:calc(var(--v) * 1%); border-radius:0 4px 4px 0; background:var(--series-ai)}
+.fill.ord-1{background:var(--ord-1)} .fill.ord-2{background:var(--ord-2)}
+.fill.ord-3{background:var(--ord-3)} .fill.ord-4{background:var(--ord-4)}
+.fill.expert{background:var(--series-expert)}
+.value{grid-column:2; grid-row:2; font-family:var(--font-mono); font-size:12.5px; text-align:right; color:var(--ink); font-weight:500}
+
+.vbars{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; align-items:end}
+.vbar{display:grid; grid-template-rows:auto 176px; gap:0}
+.vbar .cap{font-family:var(--font-mono); font-size:13px; font-weight:500; text-align:center; padding-bottom:8px}
+.vbar .cap small{display:block; font-weight:400; font-size:11px; color:var(--ink-3)}
+.vbar .col{position:relative; height:176px; background:var(--surface-2); border-radius:4px 4px 0 0}
+.vbar .col .fill{position:absolute; left:0; right:0; bottom:0; top:auto; width:auto; height:calc(var(--v) * 1%); border-radius:4px 4px 0 0; background:var(--series-ai)}
+.vlabels{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; border-top:1px solid var(--axis); padding-top:8px}
+.vlabels div{font-family:var(--font-mono); font-size:11.5px; color:var(--ink-2); text-align:center}
+
+.legend{display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12.5px; color:var(--ink-2)}
+.legend span{display:inline-flex; align-items:center; gap:7px}
+.swatch{width:14px; height:14px; border-radius:4px; flex:none; background:var(--series-ai)}
+.swatch.dash{background:none; border-left:2px dashed var(--series-expert); height:16px; border-radius:0; width:0}
+
+/* ---- 证据强度徽标（语义色 + 文字，颜色从不单独承载含义）---- */
+.badge{display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-2); border:1px solid var(--rule); border-radius:999px; padding:2px 9px; white-space:nowrap; background:var(--surface)}
+.badge i{width:8px; height:8px; border-radius:50%; flex:none; display:block}
+.badge.high i{background:var(--good)} .badge.mid i{background:var(--warning)} .badge.low i{background:var(--critical)}
+
+/* ---- 分领域卡 ---- */
+.domains{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px}
+.card{background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:8px}
+.card .head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.card h3{font-size:15px}
+.card p{font-size:13.5px; color:var(--ink-2)}
+.card .fact{font-family:var(--font-mono); font-size:12.5px; color:var(--ink); background:var(--surface-2); border-radius:6px; padding:6px 9px; display:block}
+.card.gap{border-style:dashed; background:transparent}
+
+/* ---- 口径陷阱 + 尾注 ---- */
+.traps{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px}
+.traps li{display:grid; grid-template-columns:1fr; gap:3px; padding-left:14px; border-left:2px solid var(--critical)}
+.traps b{font-weight:600}
+.traps span{font-size:13.5px; color:var(--ink-2)}
+
+/* ---- 表格 ---- */
+.tablewrap{overflow-x:auto; border:1px solid var(--rule); border-radius:12px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; min-width:640px; font-size:13.5px}
+caption{caption-side:top; text-align:left; padding:14px 16px 0; font-size:13px; color:var(--ink-2)}
+th,td{text-align:left; padding:11px 14px; border-bottom:1px solid var(--rule); vertical-align:top}
+thead th{font-size:11.5px; font-family:var(--font-mono); letter-spacing:.05em; text-transform:uppercase; color:var(--ink-3); font-weight:500; white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.num{font-family:var(--font-mono); font-size:12.5px; color:var(--ink)}
+td.vstat{white-space:nowrap; font-size:12px; color:var(--ink-3)}
+
+/* ---- 未解问题 ---- */
+.questions{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px}
+.questions li{display:flex; flex-direction:column; gap:4px}
+.questions b{font-weight:600}
+.questions span{font-size:13.5px; color:var(--ink-2)}
+
+/* ---- 战略含义 ---- */
+.moves{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px; counter-reset:m}
+.moves li{display:grid; grid-template-columns:28px 1fr; gap:12px}
+.moves .n{font-family:var(--font-mono); font-size:12px; color:var(--accent-ink); padding-top:2px}
+.moves b{font-weight:600; display:block}
+.moves span{font-size:13.5px; color:var(--ink-2)}
+
+/* ---- 方法与来源 ---- */
+.method{background:var(--surface); border:1px solid var(--rule); border-left:3px solid var(--critical); border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:10px}
+.method p{font-size:13.5px; color:var(--ink-2)}
+.sources{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px}
+.sources h3{font-size:13px; font-family:var(--font-mono); letter-spacing:.05em; text-transform:uppercase; color:var(--ink-3); font-weight:500; margin-bottom:8px}
+.sources ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px}
+.sources li{font-size:12.5px; line-height:1.45; word-break:break-word; color:var(--ink-2)}
+.sources .tag{font-family:var(--font-mono); font-size:10.5px; color:var(--ink-3); border:1px solid var(--rule); border-radius:4px; padding:1px 5px; margin-right:6px; white-space:nowrap}
+footer{border-top:1px solid var(--rule); padding-top:20px; font-size:12.5px; color:var(--ink-3); display:flex; flex-direction:column; gap:6px}
+
+#tip{position:fixed; z-index:40; pointer-events:none; background:var(--surface); color:var(--ink); border:1px solid var(--rule); border-radius:8px; padding:8px 10px; font-size:12.5px; line-height:1.45; box-shadow:var(--shadow); max-width:260px; opacity:0; transition:opacity .12s ease}
+#tip[data-on="1"]{opacity:1}
+#tip b{display:block; font-weight:600}
+#tip small{color:var(--ink-3); font-family:var(--font-mono); font-size:11px}
+@media (prefers-reduced-motion: reduce){ #tip{transition:none} }
+@media (max-width:420px){
+  .row,.axis-row{grid-template-columns:1fr 58px}
+  .row .label{font-size:12.5px}
+  .vbars{height:150px}
+}
+</style>
+
+<main class="page">
+
+  <header class="hero">
+    <p class="eyebrow">技术战略研究 · 快照 2026-12</p>
+    <h1>AI 应用全景 2026</h1>
+    <p class="lede">人工智能已经跨过「有没有人用」这道坎，卡在「能不能规模化」。采用率接近饱和，能力上限仍在抬升，但真正咬住产业的三个约束是电力、长任务可靠性和 ROI 证明。</p>
+    <ul class="meta">
+      <li><b>范围</b> 全行业全景：医疗、科研、出行、企业软件、能源与算力</li>
+      <li><b>时间窗</b> 2026–2028</li>
+      <li><b>来源</b> 两轮合计 30 余个，含 IEA、Stanford HAI、FERC、Nature、JAMA、Gartner</li>
+      <li><b>验证</b> 两轮对抗投票均未运行；0 条被证伪</li>
+    </ul>
+  </header>
+
+  <section id="reliability" class="method">
+    <p><strong>证据状态，先说清楚。</strong>两轮对抗式验证投票均因上游 API 余额报错而未运行：23 条候选主张的三票全部报错，两轮合计仅 2 条取得有效投票并获确认，<strong>0 条被证伪</strong>。下文的强度评级来自一手来源明确性与独立来源复核，不等同于对抗验证通过。详见末尾「方法与可靠性」。</p>
+  </section>
+
+
+  <!-- ============ 核心判断 ============ -->
+  <section id="verdict">
+    <div class="sec-head">
+      <p class="eyebrow">核心判断</p>
+      <h2>五条判断，按证据硬度排序</h2>
+    </div>
+    <ul class="verdict">
+      <li><span class="mark">1</span><p><strong>采用已经饱和，规模化没有。</strong>88% 的组织至少在一个职能用了 AI，但只有约 7% 全面规模化，35% 仍困在试点阶段。缺口不在认知，在可复制的落地路径。</p></li>
+      <li><span class="mark">2</span><p><strong>能力呈现出清晰的分层：一问一答强，长链条弱。</strong>前沿模型在化学问答上已平均超过人类专家，但在整篇论文复现、地球观测这类多步任务上得分落在 20–39% 区间，而专家基线是 83.5%。这条鸿沟是当前最关键的未解技术瓶颈。</p></li>
+      <li><span class="mark">3</span><p><strong>电力与电网是最硬的物理约束。</strong>2024 年全球数据中心耗电约 415 TWh，占全球用电约 1.5%；IEA 基准情形下 2030 年翻倍到约 945 TWh。两轮研究合计只有 2 条主张取得有效验证票，这条是其中之一。</p></li>
+      <li><span class="mark">4</span><p><strong>成本曲线仍在陡降，但别外推。</strong>达到固定基准性能所需的推理价格中位降幅约 50 倍/年，全球算力约 3.3 倍/年扩张。两个速率都是近期数据，且基准容易被过拟合。</p></li>
+      <li><span class="mark">5</span><p><strong>价值兑现落在辅助型场景，自主决策还没来。</strong>医疗的病历记录、金融的知识检索是真实的收益区间；Robotaxi 最接近规模化，但相对出行总量仍是极小份额。</p></li>
+    </ul>
+  </section>
+
+  <!-- ============ 采用现状 ============ -->
+  <section id="adoption">
+    <div class="sec-head">
+      <p class="eyebrow">采用现状</p>
+      <h2>广度接近饱和，深度停在试点</h2>
+      <p>同一批受访组织，从「用过 AI」到「规模化运行 AI」，比例掉了两个数量级。消费端同样陡：约 5 名大学生中有 4 名使用生成式 AI。下图以组织占比为统一口径绘制。</p>
+    </div>
+
+    <figure>
+      <div class="head"><span class="chart-title">组织级 AI 采用阶梯</span><span class="chart-note">单位：受访组织占比 %</span></div>
+      <div class="plot">
+        <div class="axis-row">
+          <div class="ticks"><span>0</span><span style="left:25%">25</span><span style="left:50%">50</span><span style="left:75%">75</span><span style="left:100%">100</span></div>
+          <div></div>
+        </div>
+        <div class="rows">
+          <div class="gridlines"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><i style="left:100%"></i></div>
+          <div class="row" tabindex="0" data-tip="至少一个业务职能使用 AI|88%|2025 年，2024 年为 78%；McKinsey / Stanford HAI">
+            <div class="track"><div class="fill ord-4" style="--v:88"></div></div>
+            <div class="value">88%</div>
+            <div class="label">至少一个业务职能使用 AI<em>2024 年 78%</em></div>
+          </div>
+          <div class="row" tabindex="0" data-tip="在至少一个职能使用生成式 AI|70–79%|多个调研口径落在该区间；McKinsey / Stanford HAI">
+            <div class="track"><div class="fill ord-3" style="--v:74.5"></div></div>
+            <div class="value">70–79%</div>
+            <div class="label">使用生成式 AI<em>口径区间</em></div>
+          </div>
+          <div class="row" tabindex="0" data-tip="全面规模化运行 AI|约 7%|Stanford HAI AI Index 2026">
+            <div class="track"><div class="fill ord-2" style="--v:7"></div></div>
+            <div class="value">7%</div>
+            <div class="label">全面规模化运行 AI<em>真正的分水岭</em></div>
+          </div>
+          <div class="row" tabindex="0" data-tip="企业级 Agent 部署|个位数 %|几乎所有业务职能均为个位数；Stanford HAI AI Index 2026">
+            <div class="track"><div class="fill ord-1" style="--v:4"></div></div>
+            <div class="value">个位数</div>
+            <div class="label">企业级 Agent 部署<em>各职能均为个位数</em></div>
+          </div>
+        </div>
+      </div>
+      <div class="legend"><span><i class="swatch" style="background:var(--ord-4)"></i>成熟度由深到浅，同一色相阶梯</span></div>
+      <figcaption>最后一行「个位数」未给出具体数值，条形长度仅作示意，不作为精确读数。另有 35% 的组织报告仍停留在 AI 试点阶段，31% 的 IT 负责人把「无法证明 ROI」列为规模化的首要障碍。</figcaption>
+    </figure>
+
+    <div class="tiles">
+      <div class="tile">
+        <span class="v">53<small>%</small></span>
+        <span class="k">生成式 AI 在三年内达到的人口级渗透，快于个人电脑与互联网</span>
+        <span class="src">Stanford HAI · 美国 28.3%、第 24 位；但圣路易斯联储自己追踪同一指标约 54%</span>
+      </div>
+      <div class="tile">
+        <span class="v">35<small>%</small></span>
+        <span class="k">仍困在试点阶段、未能规模化的组织占比</span>
+        <span class="src">Gartner · 298 名 I&amp;O/AI 负责人，2026 年 6–8 月</span>
+      </div>
+      <div class="tile">
+        <span class="v">2.3<small>%</small></span>
+        <span class="k">2020–2024 年具备 AI 价值主张的能源初创占比（生命科学为 7%）</span>
+        <span class="src">IEA《Energy and AI》</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 能力落差 ============ -->
+  <section id="capability">
+    <div class="sec-head">
+      <p class="eyebrow">能力落差</p>
+      <h2>模型越像专家，越在长链条任务上掉队</h2>
+      <p>在单轮问答式基准上，前沿模型已经在化学等学科平均超过人类专家。换成需要串联几十步、还要自己校验的科研任务，得分掉到 40% 以下。</p>
+    </div>
+
+    <figure>
+      <div class="head"><span class="chart-title">长链条科研任务：AI 得分与专家基线</span><span class="chart-note">单位：任务得分 %</span></div>
+      <div class="plot">
+        <div class="axis-row">
+          <div class="ticks"><span>0</span><span style="left:25%">25</span><span style="left:50%">50</span><span style="left:75%">75</span><span style="left:100%">100</span></div>
+          <div></div>
+        </div>
+        <div class="rows">
+          <div class="gridlines"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><i style="left:100%"></i></div>
+          <div class="row" tabindex="0" data-tip="ReplicationBench 全论文复现|&lt;20%（最佳约 22%）|天体物理论文级复现；arXiv 2510.24591 佐证">
+            <div class="track"><div class="fill" style="--v:20"></div></div>
+            <div class="value">&lt;20%</div>
+            <div class="label">全论文级复现<em>ReplicationBench</em></div>
+          </div>
+          <div class="row" tabindex="0" data-tip="UnivEarth 地球观测|33%|多步地球观测推理任务">
+            <div class="track"><div class="fill" style="--v:33"></div></div>
+            <div class="value">33%</div>
+            <div class="label">地球观测推理<em>UnivEarth</em></div>
+          </div>
+          <div class="row" tabindex="0" data-tip="PaperArena 科研智能体|38.8%|最佳智能体 38.78%（Gemini 2.5 Pro）">
+            <div class="track"><div class="fill" style="--v:38.8"></div></div>
+            <div class="value">38.8%</div>
+            <div class="label">科研智能体最佳成绩<em>PaperArena</em></div>
+          </div>
+          <div class="row" tabindex="0" data-tip="博士级专家基线|83.5%|PaperArena 的人类专家对照">
+            <div class="track"><div class="fill expert" style="--v:83.5"></div></div>
+            <div class="value">83.5%</div>
+            <div class="label">博士级专家基线<em>PaperArena 对照</em></div>
+          </div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="swatch"></i>AI 系统得分</span>
+        <span><i class="swatch dash"></i>专家基线（同一任务）</span>
+      </div>
+      <figcaption>三个 AI 任务与专家基线并非同一套题：38.8% 对 83.5% 是 PaperArena 内部的直接对照，ReplicationBench 与 UnivEarth 由各自基准给出，此处并置只为呈现长链条任务的整体水位。三项都有可打开的一手出处：PaperArena 由基准官方站点确认，ReplicationBench 见 arXiv 2510.24591（最佳约 22%），ChemBench 的超人类结论由 Nature Chemistry 佐证。</figcaption>
+    </figure>
+
+    <div class="domains">
+      <div class="card">
+        <div class="head"><h3>科研产出</h3><span class="badge mid"><i></i>中等</span></div>
+        <p>AI 相关自然科学论文总量与占比同步抬升，已从小众方法变成常规工具。</p>
+        <span class="fact">2025 年约 80,150 篇（+26%）；占自然科学产出 5.8–8.8%，2010 年不足 1%</span>
+      </div>
+      <div class="card">
+        <div class="head"><h3>小模型反超</h3><span class="badge mid"><i></i>中等</span></div>
+        <p>在结构化科学任务上，参数规模不是决定性变量，领域专用的小模型能击败体量大两个数量级的通用模型。</p>
+        <span class="fact">MSAPairformer（1.11 亿参数）在 ProteinGym 领先；GPN-Star（2 亿）以 0.75 对 0.53 AUPRC 胜过约 200 倍大的 Evo 2</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 能源 ============ -->
+  <section id="energy">
+    <div class="sec-head">
+      <p class="eyebrow">最硬的约束</p>
+      <h2>电力：唯一被验证过的确定性</h2>
+      <p>在所有结论里，数据中心用电是证据链最完整的一条。它同时给出了物理上限和投资节奏的锚点。</p>
+    </div>
+
+    <figure>
+      <div class="head"><span class="chart-title">全球数据中心用电量</span><span class="chart-note">单位：TWh（太瓦时）</span></div>
+      <div class="vbars">
+        <div class="vbar" tabindex="0" data-tip="2024 年实际|415 TWh|约占全球电力 1.5%；美国 45%、中国 25%、欧洲 15%">
+          <div class="cap">415<small>≈1.5% 全球电力</small></div>
+          <div class="col"><div class="fill" style="--v:34.6"></div></div>
+        </div>
+        <div class="vbar" tabindex="0" data-tip="2030 年基准情形|约 945 TWh|IEA Base Case，较 2024 年翻倍以上，略低于全球电力 3%">
+          <div class="cap">945<small>≈3% 全球电力</small></div>
+          <div class="col"><div class="fill" style="--v:78.8"></div></div>
+        </div>
+        <div class="vbar" tabindex="0" data-tip="2035 年基准情形|约 1,200 TWh|IEA 基准情形外推，AI 是增长的首要驱动">
+          <div class="cap">1,200<small>预测</small></div>
+          <div class="col"><div class="fill" style="--v:100"></div></div>
+        </div>
+      </div>
+      <div class="vlabels"><div>2024 实际</div><div>2030 基准情形</div><div>2035 基准情形</div></div>
+      <figcaption>柱高以 1,200 TWh 为满量程等比缩放。IEA 自述历史数字为建模估算，非逐表实测。美国一侧的张力更直接：在运容量超过 50 GW（数据来自 FERC《2025 State of the Markets》，自 2020 年约 24% 复合年增，MISO 增速最快），而已签约的在建与供电协议规模约 195 GW，相当于 2025 年美国峰值负荷的约 26%。</figcaption>
+    </figure>
+
+    <div class="domains">
+      <div class="card">
+        <div class="head"><h3>算力扩张</h3><span class="badge mid"><i></i>中等</span></div>
+        <p>算力供给的增速比电力更快，意味着瓶颈正在从芯片转移到并网。</p>
+        <span class="fact">全球 AI 算力约 3.3 倍/年；2025 Q4 约 1,710 万 H100 等效（2022 Q1 约 0.05 万）</span>
+      </div>
+      <div class="card">
+        <div class="head"><h3>推理成本</h3><span class="badge mid"><i></i>中等</span></div>
+        <p>固定性能的价格降得极快，「用不起」正在让位于「跑不稳、证不清」。</p>
+        <span class="fact">达到固定基准性能的价格中位降幅约 50 倍/年（区间 9–900 倍；剔除 2024 年前数据约 200 倍/年）</span>
+      </div>
+      <div class="card gap">
+        <div class="head"><h3>单次查询能耗</h3><span class="badge low"><i></i>低</span></div>
+        <p>仅一条附注式数据点，跨厂商口径可比性存疑，只能当数量级参考。</p>
+        <span class="fact">GPT-5 high 约 21.9 Wh/次；DeepSeek V3.2 约 23 Wh；碳排 1.5–14 g CO₂e</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 分领域 ============ -->
+  <section id="domains">
+    <div class="sec-head">
+      <p class="eyebrow">分领域速览</p>
+      <h2>真实的收益都落在辅助位</h2>
+      <p>医疗、出行两块的落地面貌差别很大，但共同点是：AI 在替人做记录、检索、初筛，而不是替人做决策。</p>
+    </div>
+
+    <div class="domains">
+      <div class="card">
+        <div class="head"><h3>医疗健康</h3><span class="badge high"><i></i>高</span></div>
+        <p>环境病历工具是 2025 年采用最广的一类临床 AI，收益集中在文书时间。临床验证的证据基础明显偏薄。</p>
+        <span class="fact">JAMA 多中心 451 名临床医生：倦怠 51.9%→38.8%；JAMIA Open 儿科试点：54.9%→33.3%</span>
+        <p style="font-size:12.5px"><span class="badge low"><i></i>低</span> 「减少 83% 书写时间」出自 Sharp HealthCare 部署 Abridge 的单一厂商自报，不是系统级降幅。对 519 项临床 AI 研究的系统综述显示：仅 5% 使用真实患者数据，约 44.5% 依赖医学考试题，95.4% 只以准确率作为评价维度；更大范围复核（4,609 项）只找到约 19 项前瞻随机试验。</p>
+      </div>
+      <div class="card">
+        <div class="head"><h3>自动驾驶与出行</h3><span class="badge mid"><i></i>中等</span></div>
+        <p>最接近规模化的场景，也是唯一有明确运营数字的场景，但绝对份额依然很小。</p>
+        <span class="fact">Waymo 每周约 45 万次付费出行（2025 年 4 月为 25 万次）；百度 Apollo Go 自 2019 年累计约 1,100 万次，2025 年 Q1 单季 140 万次、同比 +75%</span>
+        <p style="font-size:12.5px">两家的口径不可直接比较：Waymo 是周度，Apollo Go 是累计。流传的「2025 年 1,100 万次、同比 +175%」是估算，与百度自己披露的单季 +75% 不一致，不要引用。对照量级：美国日均网约车出行约 2,000 万次。</p>
+      </div>
+      <div class="card">
+        <div class="head"><h3>劳动力市场</h3><span class="badge mid"><i></i>中等</span></div>
+        <p>按年龄定向的岗位替代信号已经可以测量，但研究者强调这是相关性而非因果。</p>
+        <span class="fact">美国 22–25 岁软件开发者就业下降近 20%，同期年长开发者人数增长；收缩主要来自减少招聘，而非增加离职</span>
+        <p style="font-size:12.5px">来源为 Stanford Digital Economy Lab《Canaries in the Coal Mine?》（Brynjolfsson 等，基于 ADP 约 2.5 万家企业、460 万工人面板）。研究者定位为描述性信号而非因果估计：控制教育变量后差异减弱，样本也不具全国代表性。降幅的起算点两轮结论不一致（2022 年末峰值 vs 2024 年），以原始论文为准。</p>
+      </div>
+      <div class="card gap">
+        <div class="head"><h3>内容与创意、公共部门</h3><span class="badge low"><i></i>缺口</span></div>
+        <p>这两个领域本轮没有取得直接的一手数据点，报告只能留空，不用二手推断填充。</p>
+        <span class="fact">覆盖缺口 · 下一轮建议单独设置检索角度</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 口径陷阱 ============ -->
+  <section id="traps">
+    <div class="sec-head">
+      <p class="eyebrow">读数字之前</p>
+      <h2>五个口径陷阱</h2>
+      <p>这一轮里最容易造成误判的不是数据错误，而是同一个词在不同分母下的巨大差异。</p>
+    </div>
+    <ul class="traps">
+      <li><b>「采用率」的分母决定了结论。</b><span>组织级自报采用率是 88%，而全行业企业层面「使用 AI」只有约 24.6%（信息技术 46.4%、专业科技 43.8%、金融保险 40.5%、制造 22.9%、医疗 27.6%）。两者不可并列比较。</span></li>
+      <li><b>医疗收益的两套数字差三倍。</b><span>厂商与个别医疗系统报告 83% 的文书时间降幅，同行评议文献支持的是 20–30%。引用时应以后者为准。</span></li>
+      <li><b>峰值负荷增长 46–55% 是上限口径。</b><span>续跑的独立复核只找到约 55% 这条上界，未见 46% 下界。该机构同时自评数据中心负荷预测可能高估约 40%（约 25 GW），自下而上估算仅需约 60–65 GW，而公用事业预测约 166 GW。</span></li>
+      <li><b>小的口径偏移会变成大的叙事错误。</b><span>「软件开发者就业自 2024 年下降 20%」的起算点在两轮研究里结论不一致；UAE 人口渗透率存在 64% 与 54% 两种口径；美国人口渗透率在 AI Index 里是 28.3%（第 24 位），而圣路易斯联储自己追踪的同一指标约 54%，差近两倍。</span></li>
+      <li><b>同一次训练的碳排放可以差两倍。</b><span>Grok 4 训练排放：斯坦福口径约 72,816 吨 CO₂e，Epoch AI 按孟菲斯 Colossus 的燃气假设给出约 14–15.4 万吨。差异来自能源结构假设，不是测量误差。</span></li>
+    </ul>
+  </section>
+
+  <!-- ============ 数据与证据 ============ -->
+  <section id="data">
+    <div class="sec-head">
+      <p class="eyebrow">数据与证据</p>
+      <h2>结论与证据强度，逐条标注</h2>
+      <p>强度综合一手来源明确性与独立来源复核。两轮对抗投票均未运行，「未走完验证」不等于「被否定」。</p>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <caption>证据强度：高 = 一手来源明确且经独立来源复核；中 = 多源方向一致，但存在口径分歧或为自报数据；低 = 单一口径或未单独复核。验证状态栏记录两轮投票的实际结果。</caption>
+        <thead>
+          <tr><th>领域</th><th>关键数据</th><th>强度</th><th>验证状态</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>算力与能耗</td><td class="num">全球 AI 算力约 3.3 倍/年，2025 Q4 约 1,710 万 H100 等效；AI 数据中心容量 29.6 GW；2024 年用电约 415 TWh（全球电力约 1.5%），2030 年基准情形约 945 TWh</td><td><span class="badge high"><i></i>高</span></td><td class="vstat">耗电部分 2 票 · 2–0 通过</td></tr>
+          <tr><td>组织与消费采用</td><td class="num">组织级采用 88%（2024 年 78%）；生成式 AI 70–79%；约 5 名大学生中 4 名使用；人口渗透约 53%，美国 28.3%、第 24 位</td><td><span class="badge high"><i></i>高</span></td><td class="vstat">投票未运行 · 独立复核</td></tr>
+          <tr><td>企业级 Agent</td><td class="num">各业务职能部署均为个位数；35% 组织困于试点；31% 因无法证明 ROI 难以规模化；Gartner 预测 2029 年 70% 企业部署</td><td><span class="badge high"><i></i>高</span></td><td class="vstat">投票未运行 · 双源一致</td></tr>
+          <tr><td>医疗健康</td><td class="num">JAMA 451 名临床医生倦怠 51.9%→38.8%；JAMIA 儿科 54.9%→33.3%；519 项综述仅 5% 使用真实患者数据；4,609 项复核仅约 19 项前瞻 RCT</td><td><span class="badge high"><i></i>高</span></td><td class="vstat">投票未运行 · JAMA 系复核</td></tr>
+          <tr><td>AI for Science</td><td class="num">2025 年约 80,150 篇（+26%），占自然科学研究 5.8–8.8%；ChemBench 超人类；ReplicationBench &lt;20%（最佳 22%）、UnivEarth 33%、PaperArena 38.8% 对专家 83.5%</td><td><span class="badge high"><i></i>高</span></td><td class="vstat">投票未运行 · Nature/arXiv 复核</td></tr>
+          <tr><td>模型路线</td><td class="num">1.11 亿参数 MSAPairformer 在 ProteinGym 领先；2 亿参数 GPN-Star 以 0.75 对 0.53 AUPRC 胜过约 200 倍大的 Evo 2</td><td><span class="badge high"><i></i>高</span></td><td class="vstat">Nature 一手佐证</td></tr>
+          <tr><td>推理成本</td><td class="num">固定性能价格中位降幅约 50 倍/年（区间 9–900 倍；剔除 2024 年前数据约 200 倍/年）</td><td><span class="badge high"><i></i>高</span></td><td class="vstat">投票未运行 · 多源复核</td></tr>
+          <tr><td>自动驾驶</td><td class="num">Waymo 每周约 45 万次付费出行（4 月为 25 万次）；Apollo Go 自 2019 年累计约 1,100 万次，2025 Q1 单季 140 万次（+75%）</td><td><span class="badge mid"><i></i>中</span></td><td class="vstat">两家口径不可比</td></tr>
+          <tr><td>美国数据中心电力</td><td class="num">在运容量 &gt;50 GW（自 2020 年约 24% CAGR，MISO 43%）；签约管道约 195 GW（≈2025 年峰值负荷 26%）；峰值增长约 55%（上限口径）</td><td><span class="badge mid"><i></i>中</span></td><td class="vstat">口径张力大</td></tr>
+          <tr><td>劳动力</td><td class="num">美国 22–25 岁软件开发者就业下降近 20%，年长开发者人数增长；收缩源于减少招聘，而非增加离职</td><td><span class="badge mid"><i></i>中</span></td><td class="vstat">起算点两轮矛盾</td></tr>
+          <tr><td>能源领域采用</td><td class="num">能源初创约 2.3% 具 AI 价值主张（生命科学 7%、农业 4.3%）；能源专利约 1% 引用 AI；AlphaFold 约 4.5 万倍加速</td><td><span class="badge mid"><i></i>中</span></td><td class="vstat">本轮未单独复核</td></tr>
+          <tr><td>单位查询能耗</td><td class="num">GPT-5 high 约 21.9 Wh/次；DeepSeek V3.2 约 23 Wh；碳排 1.5–14 g CO₂e。Grok 4 训练排放两口径相差约两倍</td><td><span class="badge low"><i></i>低</span></td><td class="vstat">未获独立验证</td></tr>
+          <tr><td>覆盖缺口</td><td class="num">内容与创意、公共部门：两轮均未取得直接一手数据点，未用二手推断填充</td><td><span class="badge low"><i></i>缺口</span></td><td class="vstat">未覆盖</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 未解问题 ============ -->
+  <section id="open">
+    <div class="sec-head">
+      <p class="eyebrow">未解问题</p>
+      <h2>四个还没有答案的问题</h2>
+    </div>
+    <ul class="questions">
+      <li><b>Agentic AI 的真实规模化速度是多少？</b><span>证据高度矛盾：当前企业 Agent 部署是「个位数」比例，而 Gartner 预测到 2028 年 Fortune 500 平均每家并行运行超过 15 万个 Agent。这个跃迁能否兑现，取决于可靠性与治理瓶颈如何解开。</span></li>
+      <li><b>长任务可靠性差距何时收敛？</b><span>模型在问答式基准上接近或超过人类，在整篇论文复现、地球观测、多步复杂任务上大幅掉分。这条鸿沟目前没有明确的技术路线收敛信号。</span></li>
+      <li><b>能源与电网能否跟上算力扩张？</b><span>美国已签约管道约 195 GW，远超在运容量；公用事业峰值预测与自下而上估算相差近一倍，叠加并网审批周期，瓶颈会在 2026–2028 以电价、选址或交付延迟的形式显现。</span></li>
+      <li><b>临床 AI 的真实 ROI 与证据强度几何？</b><span>高收益主张集中在厂商与个别医疗系统，同行评议证据落在 20–30% 区间且多依赖考题式评测。独立可复现的验证仍然缺失。</span></li>
+    </ul>
+  </section>
+
+  <!-- ============ 战略含义 ============ -->
+  <section id="moves">
+    <div class="sec-head">
+      <p class="eyebrow">对技术战略的含义</p>
+      <h2>这一轮该怎么下注</h2>
+    </div>
+    <ul class="moves">
+      <li><span class="n">01</span><p><b>把预算从「能不能用」转向「能不能复现」。</b><span>采用率已经不是瓶颈，7% 的规模化率才是。评估指标应从准确率换成端到端任务完成率与人工返工率。</span></p></li>
+      <li><span class="n">02</span><p><b>按任务长度而非模型排行榜选型。</b><span>一问一答的场景可以直接上最强模型；需要几十步串联的场景，先建校验与回滚机制，别指望靠换模型解决。</span></p></li>
+      <li><span class="n">03</span><p><b>把算力与电力的采购周期当作产品路线图的一部分。</b><span>推理价格在降，但并网与新容量不是。电力约束的兑现周期比模型迭代慢一个数量级。</span></p></li>
+      <li><span class="n">04</span><p><b>对成本曲线保持乐观，但拒绝把它作为商业模型的唯一支点。</b><span>50 倍/年的降价率是近期观测，基准容易被过拟合，把它当作长期承诺做资本开支假设的风险很高。</span></p></li>
+      <li><span class="n">05</span><p><b>在证据薄弱的领域留出验证预算。</b><span>医疗、临床这类高价值场景的公开证据质量偏低，自建小规模对照实验的成本远低于误信厂商口径的代价。</span></p></li>
+      <li><span class="n">06</span><p><b>盯住接口层，而不是模型层。</b><span>在 Agent 部署仍是个位数、模型能力仍分层的时候，把工作流与数据接口做稳，比绑定某一家模型更抗变化。</span></p></li>
+    </ul>
+  </section>
+
+  <!-- ============ 方法 ============ -->
+  <section id="method">
+    <div class="sec-head">
+      <p class="eyebrow">方法与可靠性</p>
+      <h2>这份报告的证据基础，以及它的缺口</h2>
+    </div>
+    <div class="method">
+      <p><strong>流程。</strong>问题拆解为 5 个检索角度，并行检索后按 URL 去重，抓取优先级最高的来源并抽取可证伪主张，再对每条主张做三票对抗式验证，最后合并语义重复项、按置信度排序。两轮合计从 21–23 个来源抽出 99 条候选主张。</p>
+      <p><strong>验证层没有恢复。</strong>第一轮 105 个 agent 中 67 个因上游 API 余额报错中断。续跑第二轮后情况没有改善：23 条未验证主张的三票投票全部报错（0 有效票 / 3 报错票），本轮没有产生任何一张新的有效验证票。两轮合计只有 2 条主张取得有效投票并获确认，其中一条是 IEA 的数据中心耗电（2–0）。<strong>两轮 0 条被证伪</strong>，没有结论因对抗验证而被推翻。</p>
+      <p><strong>第二轮改善的是来源，不是验证机制。</strong>综述阶段改为自行做独立来源复核，为多数结论找到了可打开的一手出处：Nature Chemistry 的 ChemBench、arXiv 2510.24591 的 ReplicationBench、FERC《2025 State of the Markets》、Epoch AI、JAMA 与 JAMIA Open、PaperArena 官方基准站点、TechCrunch。这比第一轮那些污染链接干净得多，但它是单方复核，强度仍不及原设计的三票对抗投票。表中「高」的含义是「一手来源明确且经独立复核」，不是「对抗验证通过」。</p>
+      <p><strong>来源层面的已知问题。</strong>第一轮的部分来源 URL 在传递过程中被占位符查询参数污染，无法直接打开，其中多数数值经独立检索可由一手来源佐证。检索工具返回的摘要也可能受查询词影响，因此报告中的「佐证」属于校准性证据，不等同于逐条一手核验。</p>
+      <p><strong>时效。</strong>数据快照为 2025 年数据与 2026 年的报告（AI Index 2026 发布于 4 月，Gartner 与 Wood Mackenzie 为 2026 年数据）。算力、电力与推理价格三条曲线更新极快，而主锚点 AI Index 是年度一次性快照，结论保质期短；同时主锚点为单一机构报告，存在同源风险。</p>
+      <p><strong>明确的覆盖缺口。</strong>内容与创意、公共部门两个领域两轮都没有取得直接一手数据点，报告未用二手推断填补。IEA 中「蛋白质结构映射约 4.5 万倍加速」与「能源初创仅 2% 股权流向 AI 相关」两条本轮未单独复核。</p>
+    </div>
+  </section>
+
+  <!-- ============ 来源 ============ -->
+  <section id="sources">
+    <div class="sec-head">
+      <p class="eyebrow">来源</p>
+      <h2>23 个来源</h2>
+    </div>
+    <div class="sources">
+      <div>
+        <h3>一手报告与论文</h3>
+        <ul>
+          <li><span class="tag">报告</span><a href="https://www.iea.org/reports/energy-and-ai/executive-summary">IEA《Energy and AI》执行摘要</a></li>
+          <li><span class="tag">报告</span><a href="https://www.iea.org/reports/energy-and-ai/ai-for-energy-optimisation-and-innovation">IEA · AI for Energy: optimisation and innovation</a></li>
+          <li><span class="tag">报告</span><a href="https://hai.stanford.edu/ai-index/2026-ai-index-report/research-and-development">Stanford HAI AI Index 2026 · 研发章节</a></li>
+          <li><span class="tag">报告</span><a href="https://hai.stanford.edu/ai-index/2026-ai-index-report/science">Stanford HAI AI Index 2026 · 科学章节</a></li>
+          <li><span class="tag">报告</span><a href="https://hai.stanford.edu/assets/files/ai_index_report_2026_chapter_4_economy.pdf">AI Index 2026 · 经济章节（PDF）</a></li>
+          <li><span class="tag">数据</span><a href="https://epoch.ai/data-insights/llm-inference-price-trends">Epoch AI · LLM 推理价格趋势</a></li>
+          <li><span class="tag">调研</span><a href="https://www.mckinsey.com/featured-insights/charts/ai-at-work-but-not-at-scale">McKinsey《State of AI》</a></li>
+          <li><span class="tag">论文</span><a href="https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2839542">JAMA Network Open · 临床 AI 与文书时间</a></li>
+          <li><span class="tag">论文</span><a href="https://ai.nejm.org/doi/full/10.1056/AIoa2501000">NEJM AI · 临床 AI 证据评估</a></li>
+          <li><span class="tag">论文</span><a href="https://arxiv.org/abs/2603.08274">arXiv 2603.08274</a></li>
+          <li><span class="tag">报告</span><a href="https://www.ilo.org/sites/default/files/2026-05/Research%20Brief_The%20Aggregation%20Paradox%20of%20AI%20Why%20do%20micro-economic%20productivity%20gains%20from%20AI%20disappear%20at%20scale.pdf">ILO · AI 的聚合悖论（PDF）</a></li>
+          <li><span class="tag">数据</span><a href="https://digitaleconomy.stanford.edu/project/indicators/canaries-dashboard/">Stanford Digital Economy Lab · Canaries Dashboard</a></li>
+          <li><span class="tag">机构</span><a href="https://www.gartner.com/en/newsroom/press-releases/2026-12-09-gartner-says-35-percent-of-organizations-remain-locked-in-the-ai-pilot-phase">Gartner · 35% 组织困于试点</a></li>
+          <li><span class="tag">机构</span><a href="https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027">Gartner · 超 40% 的 Agentic 项目将在 2027 年前被取消</a></li>
+          <li><span class="tag">机构</span><a href="https://www.gartner.com/en/newsroom/press-releases/2026-04-07-gartner-says-artificial-intelligence-projects-in-infrastructure-and-operations-stall-ahead-of-meaningful-roi-returns">Gartner · I&amp;O 的 AI 项目在 ROI 前停滞</a></li>
+          <li><span class="tag">报告</span><a href="https://www.atlanticcouncil.org/in-depth-research-reports/report/advancing-electricity-abundance-for-us-ai-leadership/">Atlantic Council · 美国 AI 领导力与电力供给</a></li>
+          <li><span class="tag">报告</span><a href="https://gridstrategiesllc.com/wp-content/uploads/Grid-Strategies-National-Load-Growth-Report-2025.pdf">Grid Strategies · 全国负荷增长报告（PDF）</a></li>
+          <li><span class="tag">机构</span><a href="https://www.woodmac.com/press-releases/us-data-centre-developers-shift-focus-to-existing-pipelines-as-new-capacity-additions-slow-in-q1-2026/">Wood Mackenzie · 数据中心容量管道</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>第二轮新增的一手来源</h3>
+        <ul>
+          <li><span class="tag">论文</span><a href="https://www.nature.com/articles/s41557-025-01815-x">Nature Chemistry · ChemBench 化学问答评测</a></li>
+          <li><span class="tag">论文</span><a href="https://www.nature.com/articles/s41586-026-11005-5">Nature · GPN-Star 对比 Evo 2</a></li>
+          <li><span class="tag">论文</span><a href="https://arxiv.org/abs/2510.24591">arXiv 2510.24591 · ReplicationBench</a></li>
+          <li><span class="tag">基准</span><a href="https://paperarena-ai.github.io/">PaperArena 官方基准站点</a></li>
+          <li><span class="tag">监管</span><a href="https://www.ferc.gov/sites/default/files/2026-03/26%5FState-of-the-Market%5F0324%5F1430.pdf">FERC《2025 State of the Markets》（PDF）</a></li>
+          <li><span class="tag">数据</span><a href="https://epoch.ai/data-insights/grok-4-training-resources">Epoch AI · Grok 4 训练资源与排放</a></li>
+          <li><span class="tag">数据</span><a href="https://epoch.ai/publications/the-plunging-price-of-thought">Epoch AI · The Plunging Price of Thought</a></li>
+          <li><span class="tag">论文</span><a href="https://jamanetwork.com/journals/jama/fullarticle/2825147">JAMA · 519 项临床 AI 研究系统综述</a></li>
+          <li><span class="tag">论文</span><a href="https://academic.oup.com/jamiaopen/article/8/4/ooaf068/8185096">JAMIA Open · 儿科环境病历试点</a></li>
+          <li><span class="tag">论文</span><a href="https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine-six-facts-about-the-recent-employment-effects-of-artificial-intelligence/">Stanford Digital Economy Lab · Canaries in the Coal Mine?</a></li>
+          <li><span class="tag">报告</span><a href="https://hai.stanford.edu/ai-index/2026-ai-index-report/economy">AI Index 2026 · 经济章节</a></li>
+          <li><span class="tag">媒体</span><a href="https://techcrunch.com/2025/12/08/investor-letter-reveals-skyrocketing-growth-of-waymos-robotaxi-rides/">TechCrunch · Waymo 出行量增长</a></li>
+          <li><span class="tag">媒体</span><a href="https://www.beckershospitalreview.com/healthcare-information-technology/innovation/sharp-healthcare-to-expand-generative-ai-tool-across-system/">Becker's · Sharp HealthCare 部署 Abridge</a></li>
+          <li><span class="tag">分析</span><a href="https://www.searchenginejournal.com/ai-adoption-outpaced-the-pc-internet-dive-into-the-stanford-report-data/572305/">Search Engine Journal · 采用率数据解读</a></li>
+          <li><span class="tag">机构</span><a href="https://gridstrategiesllc.com/forecasting-for-large-loads/">Grid Strategies · 大型负荷预测</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>中文政策与产业</h3>
+        <ul>
+          <li><span class="tag">监管</span><a href="https://www.cac.gov.cn/2025-10/10/c_1761819469929310.htm">国家网信办 · 生成式 AI 相关公告（2025-10-10）</a></li>
+          <li><span class="tag">监管</span><a href="https://www.cac.gov.cn/2026-07/10/c_1785427810632554.htm">国家网信办 · 相关公告（2026-07-10）</a></li>
+          <li><span class="tag">报告</span><a href="https://www.deloitte.com/content/dam/assets-zone1/cn/zh/docs/services/consulting/2026/hku-and-deloitte-china-ai-adoption-index-2026-zh-260921.pdf">港大 × 德勤 · 中国 AI 采用指数 2026（PDF）</a></li>
+          <li><span class="tag">报告</span><a href="https://www.accenture.cn/content/dam/accenture/final/accenture-com/document-fy26/q4/Leading-Through-Value-Migration-Accenture-China-Digital-Transformation-Index-2026-CN.pdf">埃森哲 · 中国数字化转型指数 2026（PDF）</a></li>
+          <li><span class="tag">机构</span><a href="https://iie.cas.cn/xwdt/ttxw/202603/t20260303_8147537.html">中科院工经所 · 相关研究动态</a></li>
+          <li><span class="tag">媒体</span><a href="https://www.iimedia.cn/c1094/110641.html">艾媒咨询 · 行业数据</a></li>
+        </ul>
+        <h3 style="margin-top:18px">行业与媒体</h3>
+        <ul>
+          <li><span class="tag">媒体</span><a href="https://spectrum.ieee.org/state-of-ai-index-2026">IEEE Spectrum · 解释 2026 年 AI 态势的 12 张图</a></li>
+          <li><span class="tag">媒体</span><a href="https://www.spglobal.com/energy/en/news-research/latest-news/electric-power/041025-global-data-center-power-demand-to-double-by-2030-on-ai-surge-iea">S&amp;P Global · 数据中心电力需求 2030 年翻倍</a></li>
+          <li><span class="tag">媒体</span><a href="https://www.cnbc.com/2025/12/08/waymo-paid-rides-robotaxi-tesla.html">CNBC · Waymo 付费出行规模</a></li>
+          <li><span class="tag">媒体</span><a href="https://www.scmp.com/tech/big-tech/article/3311267/baidus-robotaxi-service-completes-11-million-rides-company-beats-earnings-expectations">SCMP · 百度萝卜快跑 1,100 万次出行</a></li>
+          <li><span class="tag">媒体</span><a href="https://restofworld.org/2025/robotaxi-waymo-apollo-go/">Rest of World · Robotaxi 中美对比</a></li>
+          <li><span class="tag">媒体</span><a href="https://www.hpcwire.com/aiwire/2026/04/15/what-stanfords-hai-report-says-about-ai-in-science/">HPCwire · AI Index 科学章节解读</a></li>
+          <li><span class="tag">媒体</span><a href="https://www.businesstoday.in/technology/story/hidden-ai-cost-global-energy-use-hits-296-gw-in-2025-says-stanford-report-525587-2026-04-14">Business Today · 全球 AI 能耗达 29.6 GW</a></li>
+          <li><span class="tag">分析</span><a href="https://newsletter.semianalysis.com/p/ai-training-load-fluctuations-at-gigawatt-scale-risk-of-power-grid-blackout">SemiAnalysis · 吉瓦级训练负荷与电网风险</a></li>
+          <li><span class="tag">分析</span><a href="https://www.ark-invest.com/articles/analyst-research/the-state-of-ai-infrastructure-demand-costs-custom-silicon">ARK Invest · AI 基础设施需求、成本与自研芯片</a></li>
+          <li><span class="tag">分析</span><a href="https://newmr.org/blog/myth-number-2-mit-showed-that-95-of-ai-pilots-fail/">NewMR · 「95% 的 AI 试点失败」辨析</a></li>
+          <li><span class="tag">分析</span><a href="https://genalphai.com/us-ai-adoption-gap-stanford-ai-index-2026/">GenAlphaAI · 美国采用率差距</a></li>
+          <li><span class="tag">分析</span><a href="https://straitly.ai/llm-inference-cost-statistics">Straitly · 推理成本统计</a></li>
+          <li><span class="tag">低可信</span><a href="https://bharatchandar.substack.com/p/a-primer-on-canaries-in-the-coal">Substack · Canaries 数据解读</a></li>
+          <li><span class="tag">低可信</span><a href="https://www.poseidoncap.com/market-views/the-future-of-ai-inference">Poseidon Capital · 未抽取到有效主张，仅作交叉参考</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>快照日期 2026-12-09。范围：全行业全景 · 时间窗 2026–2028 · 视角：技术战略与研究。</p>
+    <p>证据强度标注反映来源等级与对抗验证完成度；本轮验证层因上游 API 故障大量缺席，详见「方法与可靠性」。</p>
+  </footer>
+</main>
+
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var tip = document.getElementById('tip');
+  var live = null;
+
+  function render(el) {
+    var parts = (el.getAttribute('data-tip') || '').split('|');
+    if (parts.length < 2) return false;
+    tip.innerHTML = '';
+    var b = document.createElement('b');
+    b.textContent = parts[0];
+    var v = document.createElement('div');
+    v.textContent = parts[1];
+    tip.appendChild(b);
+    tip.appendChild(v);
+    if (parts[2]) {
+      var s = document.createElement('small');
+      s.textContent = parts[2];
+      tip.appendChild(s);
+    }
+    return true;
+  }
+
+  function place(x, y) {
+    var r = tip.getBoundingClientRect();
+    var left = Math.min(Math.max(12, x + 14), window.innerWidth - r.width - 12);
+    var top = y - r.height - 14;
+    if (top < 12) top = y + 18;
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+
+  function show(el, x, y) {
+    if (!render(el)) return;
+    tip.setAttribute('data-on', '1');
+    place(x, y);
+    live = el;
+  }
+
+  function hide(el) {
+    if (!el || live === el) live = null;
+    tip.setAttribute('data-on', '0');
+  }
+
+  var items = document.querySelectorAll('[data-tip]');
+  Array.prototype.forEach.call(items, function (el) {
+    el.style.cursor = 'help';
+    el.addEventListener('pointerenter', function (e) { show(el, e.clientX, e.clientY); });
+    el.addEventListener('pointermove', function (e) { if (live === el) place(e.clientX, e.clientY); });
+    el.addEventListener('pointerleave', function () { hide(el); });
+    el.addEventListener('focus', function () {
+      var r = el.getBoundingClientRect();
+      show(el, r.left + r.width / 2, r.top + r.height / 2);
+    });
+    el.addEventListener('blur', function () { hide(el); });
+  });
+
+  window.addEventListener('scroll', function () { hide(live); }, { passive: true });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(live); });
+})();
+</script>
