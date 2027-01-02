@@ -4958,7 +4958,7 @@
                 <span class="plan-price-amount" id="acc-plan-price">$9</span>
                 <span class="plan-price-per" id="acc-plan-per">/mo</span>
               </div>
-              <a class="row-btn plan-adjust" id="acc-adjust" href="pro.html">Adjust plan</a>
+              <a class="row-btn plan-adjust" id="acc-adjust" href="/pro.html">Adjust plan</a>
               <button type="button" class="btn-dark plan-adjust" id="acc-card" hidden>Update your card</button>
             </div>
             <p class="plan-card-renew" id="acc-plan-renew"></p>
@@ -5156,6 +5156,9 @@
         b.addEventListener("click", function () { showTab(b.getAttribute("data-acc-tab")); });
       });
 
+      // Set by paint(): the plan button reads Get Pro and leads to pricing.
+      var buysPro = false;
+
       // A renewal payment is failing. The plan stays on until `until` while Stripe
       // tries the card again, then pauses; a new card is what fixes either.
       function paintFailedCard(plan, until, team) {
@@ -5229,12 +5232,15 @@
         if (cancelRow) cancelRow.hidden = !!s.lifetime || !liveSub;
         var adjust = el("acc-adjust");
         if (adjust) {
-          adjust.hidden = !!s.lifetime;
-          // No plan yet: this is a buy action, not a change-plan action.
-          adjust.textContent = s.pro ? "Adjust plan" : "Get Pro";
+          // No plan: this buys one, on the pricing page. A plan Stripe still holds
+          // is settled in Stripe instead, or it would be sold twice.
+          var unpaid = !!sub && sub.status === "unpaid" && !s.pro;
+          buysPro = !s.pro && !unpaid && !(sub && sub.status === "past_due");
+          adjust.hidden = !!s.lifetime || unpaid;
+          adjust.textContent = buysPro ? "Get Pro" : "Adjust plan";
         }
         // Someone with another way in (lifetime, a Business seat) is not told to pay.
-        el("acc-card").hidden = true;
+        el("acc-card").hidden = !unpaid || !!s.lifetime;
         if (sub && sub.status === "past_due" && !s.lifetime && !s.business && !sub.cancel_at_period_end) paintFailedCard("Pro", sub.grace_until, false);
         // The portal is the only place to read past invoices, so a lapsed
         // subscriber keeps it — but an account that never bought has no Stripe
@@ -5475,7 +5481,11 @@
 
       // Billing → Stripe Customer Portal
       function portal() { TP.portal(); }
-      el("acc-adjust").addEventListener("click", function (e) { e.preventDefault(); portal(); });
+      el("acc-adjust").addEventListener("click", function (e) {
+        if (buysPro) return; // the link goes to pricing
+        e.preventDefault();
+        portal();
+      });
       el("acc-cancel").addEventListener("click", portal);
       el("acc-portal").addEventListener("click", portal);
       el("acc-card").addEventListener("click", portal);
